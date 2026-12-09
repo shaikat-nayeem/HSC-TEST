@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Exam & Study Portal</title>
+  <script src="question-bank.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .header-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-bottom: 4px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+    .muted { color: #64748b; font-size: 13px; }
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+    .sidebar { position: sticky; top: 14px; }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-green:hover { background: #047857; }
+    .btn-gray { background: #e2e8f0; color: #1e293b; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .chapter-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chapter-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .q-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .q-item.selected { border-color: #93c5fd; background: #f8fbff; }
+    .q-item.unselected { opacity: 0.65; }
+    .short-link-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: monospace;
+      color: #0f172a;
+      margin-top: 10px;
+      word-break: break-all;
+    }
+    .timer-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .option-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 9px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .option-box.active { border-color: #2563eb; background: #eff6ff; font-weight: 600; }
+    .result-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .review-card {
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border: 1px solid #cbd5e1;
+    }
+    .review-ok { border-color: #6ee7b7; background: #f0fdf4; }
+    .review-bad { border-color: #fda4af; background: #fff1f2; }
+    .hidden { display: none !important; }
+    img.preview-img { max-height: 200px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- শীর্ষ হেডার -->
+    <div class="card header-box">
+      <div>
+        <span class="badge" id="modeBadge">Smart Exam Portal • Question Bank Engine</span>
+        <h1 id="headerTitle">HSC বাংলা ১ম পত্র — অনলাইন পরীক্ষা</h1>
+        <div class="muted" id="headerMeta">নির্বাচিত MCQ: 0টি | নির্বাচিত CQ: 0টি | সময়: 25 মিনিট</div>
+      </div>
+      <div id="topNavButtons" style="display:flex; gap:8px;">
+        <button class="btn btn-blue" id="btnShowTeacher">শিক্ষক প্যানেল</button>
+        <button class="btn btn-green" id="btnShowStudent">শিক্ষার্থী প্রিভিউ</button>
+      </div>
+    </div>
+
+    <!-- শিক্ষক প্যানেল -->
+    <div id="teacherSection">
+      <div class="card" id="pinLockBox" style="max-width:420px; margin:24px auto;">
+        <h2>শিক্ষক PIN দিন</h2>
+        <p class="muted">ড্যাশবোর্ড খুলতে PIN লিখুন (ডিফল্ট PIN: <strong>1234</strong>)।</p>
+        <div style="margin:10px 0;">
+          <input type="password" id="pinInput" placeholder="PIN লিখুন" />
+        </div>
+        <div id="pinError" style="color:#be123c; font-size:12px; margin-bottom:8px;"></div>
+        <button class="btn btn-blue" style="width:100%;" id="btnUnlockTeacher">আনলক করো</button>
+      </div>
+
+      <div id="teacherDashboard" class="hidden">
+        <div class="layout-grid">
+          <!-- বাম পাশ: ডায়নামিক প্রশ্নব্যাংক ফিল্টার -->
+          <aside class="card sidebar">
+            <h2>প্রশ্নব্যাংক নির্বাচন</h2>
+            <div style="margin-bottom:10px;">
+              <label class="field-label">ক্যাটাগরি (Category)</label>
+              <select id="categorySelect"></select>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label class="field-label">বিষয় (Subject)</label>
+              <select id="subjectSelect"></select>
+            </div>
+            <label class="field-label">অধ্যায়সমূহ (Chapters)</label>
+            <div id="chapterListBox"></div>
+          </aside>
+
+          <!-- ডান পাশ: সেটিংস, শর্ট লিংক ও প্রশ্ন সিলেকশন -->
+          <div>
+            <div class="card">
+              <h2>পরীক্ষা সেটআপ ও Short Share Link</h2>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+                <div>
+                  <label class="field-label">পরীক্ষার শিরোনাম</label>
+                  <input type="text" id="examTitleInput" value="HSC বাংলা ১ম পত্র — পরীক্ষা" />
+                </div>
+                <div>
+                  <label class="field-label">সময় (মিনিট)</label>
+                  <input type="number" min="1" id="durationInput" value="25" />
+                </div>
+                <div>
+                  <label class="field-label">শিক্ষক PIN</label>
+                  <input type="text" id="pinSettingInput" value="1234" />
+                </div>
+              </div>
+
+              <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-blue" id="btnGenerateLink">Short Student Link তৈরি করো</button>
+                <button class="btn btn-gray" id="btnCopyLink">লিংক কপি করো</button>
+                <button class="btn btn-gray" id="btnLockTeacher">লক করো</button>
+              </div>
+              <div class="short-link-box hidden" id="shareLinkBox"></div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0;" id="mcqHeading">MCQ প্রশ্ন তালিকা</h2>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-gray btn-sm" id="btnSelectAllMcq">এই অধ্যায়ের সব টিক</button>
+                  <button class="btn btn-gray btn-sm" id="btnClearAllMcq">সব বাদ</button>
+                </div>
+              </div>
+              <div id="teacherMcqList"></div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0;" id="cqHeading">সৃজনশীল (CQ) প্রশ্ন তালিকা</h2>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-gray btn-sm" id="btnSelectAllCq">এই অধ্যায়ের সব টিক</button>
+                  <button class="btn btn-gray btn-sm" id="btnClearAllCq">সব বাদ</button>
+                </div>
+              </div>
+              <div id="teacherCqList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- শিক্ষার্থী পরীক্ষা প্যানেল -->
+    <div id="studentSection" class="hidden">
+      <div class="card" id="studentStartBox" style="max-width:440px; margin:24px auto;">
+        <h2 style="text-align:center;">পরীক্ষা শুরু করুন</h2>
+        <p class="muted" style="text-align:center;">নির্ধারিত সময়ে MCQ উত্তর দিন এবং CQ প্রশ্ন দেখে খাতায় লিখে ছবি আপলোড করুন।</p>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">শিক্ষার্থীর নাম</label>
+          <input type="text" id="studentNameInput" placeholder="নাম লেখো" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="field-label">রোল নম্বর</label>
+          <input type="text" id="studentRollInput" placeholder="রোল লেখো" />
+        </div>
+        <button class="btn btn-green" style="width:100%;" id="btnStartExam">পরীক্ষা শুরু করো</button>
+      </div>
+
+      <div id="studentExamArea" class="hidden">
+        <div class="timer-bar">
+          <span id="studentInfoBadge">পরীক্ষার্থী: -</span>
+          <span id="timerDisplay" style="color:#b91c1c;">বাকি সময়: 25:00</span>
+        </div>
+
+        <div class="card" id="examMcqCard">
+          <h2>ক-বিভাগ: বহুনির্বাচনি প্রশ্ন (MCQ)</h2>
+          <div id="examMcqList"></div>
+        </div>
+
+        <div class="card" id="examCqCard">
+          <h2>খ-বিভাগ: সৃজনশীল প্রশ্ন (CQ — খাতায় লিখে ছবি আপলোড করো)</h2>
+          <div id="examCqList"></div>
+        </div>
+
+        <button class="btn btn-blue" style="width:100%; padding:13px; font-size:15px;" id="btnSubmitExam">পরীক্ষা জমা দাও</button>
+      </div>
+
+      <div id="studentResultArea" class="hidden">
+        <div class="result-box">
+          <h2>পরীক্ষা সম্পন্ন হয়েছে</h2>
+          <p id="resultSummary" style="margin:8px 0;"></p>
+          <div id="syncStatusText" class="muted"></div>
+          <button class="btn btn-dark" style="margin-top:10px;" id="btnRetakeExam">আবার পরীক্ষা দাও</button>
+        </div>
+        <div class="card">
+          <h2>MCQ উত্তর ও ব্যাখ্যা</h2>
+          <div id="resultReviewList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BANGLA_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+    const BANK = window.QUESTION_BANK_DATA || { webhookUrl: '', mcqs: [], cqs: [] };
+
+    const params = new URLSearchParams(window.location.search);
+    const isStudentLink = params.get('view') === 'student';
+    const paramTitle = params.get('t');
+    const paramDuration = Number(params.get('d'));
+    const paramMcqIds = params.get('m') ? params.get('m').split(',').filter(Boolean) : null;
+    const paramCqIds = params.get('c') ? params.get('c').split(',').filter(Boolean) : null;
+
+    const state = {
+      isStudentLink,
+      unlocked: false,
+      teacherPin: '1234',
+      examTitle: paramTitle || 'HSC বাংলা ১ম পত্র — পরীক্ষা',
+      durationMinutes: paramDuration > 0 ? paramDuration : 25,
+      selectedCategory: '',
+      selectedSubject: '',
+      selectedChapter: 'ALL',
+      selectedMcqIds: new Set(
+        paramMcqIds
+          ? paramMcqIds
+          : BANK.mcqs.slice(0, 6).map(q => q.id)
+      ),
+      selectedCqIds: new Set(
+        paramCqIds
+          ? paramCqIds
+          : BANK.cqs.slice(0, 1).map(q => q.id)
+      ),
+      shareLink: '',
+      timerInterval: null,
+      timeLeft: 25 * 60,
+      answers: {},
+      cqImages: {},
+      studentName: '',
+      studentRoll: '',
+      submitted: false
+    };
+
+    function getAllItems() {
+      return [...BANK.mcqs, ...BANK.cqs];
+    }
+
+    function initFilters() {
+      const all = getAllItems();
+      const categories = [...new Set(all.map(i => i.category))];
+      state.selectedCategory = categories[0] || 'HSC';
+
+      const subjects = [...new Set(all.filter(i => i.category === state.selectedCategory).map(i => i.subject))];
+      state.selectedSubject = subjects[0] || '';
+      state.selectedChapter = 'ALL';
+    }
+
+    function getActiveMcqs() {
+      return BANK.mcqs.filter(q => state.selectedMcqIds.has(q.id));
+    }
+
+    function getActiveCqs() {
+      return BANK.cqs.filter(q => state.selectedCqIds.has(q.id));
+    }
+
+    function updateHeader() {
+      const mCount = getActiveMcqs().length;
+      const cCount = getActiveCqs().length;
+      document.getElementById('modeBadge').textContent = state.isStudentLink
+        ? 'শিক্ষার্থী পরীক্ষা মোড'
+        : 'Smart Exam Portal • Question Bank Engine';
+      document.getElementById('headerTitle').textContent = state.examTitle;
+      document.getElementById('headerMeta').textContent =
+        `নির্বাচিত MCQ: ${mCount}টি | নির্বাচিত CQ: ${cCount}টি | সময়: ${state.durationMinutes} মিনিট`;
+      document.getElementById('btnStartExam').textContent =
+        `পরীক্ষা শুরু করো (${state.durationMinutes} মিনিট)`;
+
+      if (state.isStudentLink) {
+        document.getElementById('topNavButtons').classList.add('hidden');
+        document.getElementById('teacherSection').classList.add('hidden');
+        document.getElementById('studentSection').classList.remove('hidden');
+      }
+    }
+
+    function renderSidebar() {
+      const all = getAllItems();
+      const categories = [...new Set(all.map(i => i.category))];
+      const catSel = document.getElementById('categorySelect');
+      catSel.innerHTML = categories.map(c =>
+        `<option value="${c}" ${c === state.selectedCategory ? 'selected' : ''}>${c}</option>`
+      ).join('');
+
+      const subjects = [...new Set(all.filter(i => i.category === state.selectedCategory).map(i => i.subject))];
+      if (!subjects.includes(state.selectedSubject)) state.selectedSubject = subjects[0] || '';
+      const subSel = document.getElementById('subjectSelect');
+      subSel.innerHTML = subjects.map(s =>
+        `<option value="${s}" ${s === state.selectedSubject ? 'selected' : ''}>${s}</option>`
+      ).join('');
+
+      const chapters = [...new Set(
+        all.filter(i => i.category === state.selectedCategory && i.subject === state.selectedSubject).map(i => i.chapter)
+      )];
+
+      const chapBox = document.getElementById('chapterListBox');
+      chapBox.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `chapter-btn ${state.selectedChapter === 'ALL' ? 'active' : ''}`;
+      allBtn.innerHTML = `<span>সব অধ্যায়</span><span>${chapters.length}টি</span>`;
+      allBtn.addEventListener('click', () => {
+        state.selectedChapter = 'ALL';
+        renderTeacher();
+      });
+      chapBox.appendChild(allBtn);
+
+      chapters.forEach(ch => {
+        const count = all.filter(i => i.category === state.selectedCategory && i.subject === state.selectedSubject && i.chapter === ch).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chapter-btn ${state.selectedChapter === ch ? 'active' : ''}`;
+        btn.innerHTML = `<span>${ch}</span><span class="muted">${count}টি প্রশ্ন</span>`;
+        btn.addEventListener('click', () => {
+          state.selectedChapter = ch;
+          renderTeacher();
+        });
+        chapBox.appendChild(btn);
+      });
+    }
+
+    function getFilteredMcqs() {
+      return BANK.mcqs.filter(q =>
+        q.category === state.selectedCategory &&
+        q.subject === state.selectedSubject &&
+        (state.selectedChapter === 'ALL' || q.chapter === state.selectedChapter)
+      );
+    }
+
+    function getFilteredCqs() {
+      return BANK.cqs.filter(q =>
+        q.category === state.selectedCategory &&
+        q.subject === state.selectedSubject &&
+        (state.selectedChapter === 'ALL' || q.chapter === state.selectedChapter)
+      );
+    }
+
+    function renderTeacher() {
+      if (state.isStudentLink) return;
+      document.getElementById('pinLockBox').classList.toggle('hidden', state.unlocked);
+      document.getElementById('teacherDashboard').classList.toggle('hidden', !state.unlocked);
+      if (!state.unlocked) return;
+
+      renderSidebar();
+
+      const filteredMcqs = getFilteredMcqs();
+      document.getElementById('mcqHeading').textContent =
+        `MCQ প্রশ্ন (${state.selectedChapter === 'ALL' ? 'সব অধ্যায়' : state.selectedChapter}) — মোট নির্বাচিত: ${getActiveMcqs().length}টি`;
+
+      const mcqList = document.getElementById('teacherMcqList');
+      mcqList.innerHTML = '';
+      filteredMcqs.forEach((q, idx) => {
+        const checked = state.selectedMcqIds.has(q.id);
+        const div = document.createElement('label');
+        div.className = `q-item ${checked ? 'selected' : 'unselected'}`;
+        div.style.cursor = 'pointer';
+        div.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} style="margin-top:3px;" />
+          <div>
+            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${q.chapter}] • ID: ${q.id}</div>
+            <div style="font-weight:600; font-size:14px; margin:2px 0;">${idx + 1}. ${q.question}</div>
+            <div class="muted" style="font-size:12px;">${q.options.map((o, i) => `${BANGLA_LABELS[i]}) ${o}${i === q.answer ? ' ✓' : ''}`).join('  |  ')}</div>
+          </div>
+        `;
+        div.querySelector('input').addEventListener('change', e => {
+          if (e.target.checked) state.selectedMcqIds.add(q.id);
+          else state.selectedMcqIds.delete(q.id);
+          updateHeader();
+          renderTeacher();
+        });
+        mcqList.appendChild(div);
+      });
+
+      const filteredCqs = getFilteredCqs();
+      document.getElementById('cqHeading').textContent =
+        `সৃজনশীল CQ (${state.selectedChapter === 'ALL' ? 'সব অধ্যায়' : state.selectedChapter}) — মোট নির্বাচিত: ${getActiveCqs().length}টি`;
+
+      const cqList = document.getElementById('teacherCqList');
+      cqList.innerHTML = '';
+      filteredCqs.forEach(cq => {
+        const checked = state.selectedCqIds.has(cq.id);
+        const div = document.createElement('label');
+        div.className = `q-item ${checked ? 'selected' : 'unselected'}`;
+        div.style.cursor = 'pointer';
+        div.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} style="margin-top:3px;" />
+          <div>
+            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${cq.chapter}] ${cq.title} • ID: ${cq.id}</div>
+            <div style="font-size:13px; margin-top:3px;">${cq.passage}</div>
+          </div>
+        `;
+        div.querySelector('input').addEventListener('change', e => {
+          if (e.target.checked) state.selectedCqIds.add(cq.id);
+          else state.selectedCqIds.delete(cq.id);
+          updateHeader();
+          renderTeacher();
+        });
+        cqList.appendChild(div);
+      });
+    }
+
+    function formatSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1280;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderExamQuestions() {
+      const aMcqs = getActiveMcqs();
+      const aCqs = getActiveCqs();
+
+      document.getElementById('examMcqCard').classList.toggle('hidden', aMcqs.length === 0);
+      document.getElementById('examCqCard').classList.toggle('hidden', aCqs.length === 0);
+
+      const mcqBox = document.getElementById('examMcqList');
+      mcqBox.innerHTML = '';
+      aMcqs.forEach((q, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'q-item';
+        wrap.style.display = 'block';
+        const optsHtml = q.options.map((opt, oIdx) => `
+          <label class="option-box ${state.answers[q.id] === oIdx ? 'active' : ''}">
+            <input type="radio" name="ans_${q.id}" ${state.answers[q.id] === oIdx ? 'checked' : ''} />
+            <span>${BANGLA_LABELS[oIdx]}) ${opt}</span>
+          </label>
+        `).join('');
+        wrap.innerHTML = `<div style="font-weight:600; margin-bottom:8px;">${idx + 1}. ${q.question}</div><div class="grid-2">${optsHtml}</div>`;
+        wrap.querySelectorAll('input[type="radio"]').forEach((radio, oIdx) => {
+          radio.addEventListener('change', () => {
+            state.answers[q.id] = oIdx;
+            renderExamQuestions();
+          });
+        });
+        mcqBox.appendChild(wrap);
+      });
+
+      const cqBox = document.getElementById('examCqList');
+      cqBox.innerHTML = '';
+      aCqs.forEach(cq => {
+        const wrap = document.createElement('div');
+        wrap.className = 'q-item';
+        wrap.style.display = 'block';
+        const existingImg = state.cqImages[cq.id];
+        wrap.innerHTML = `
+          <div style="font-size:12px; font-weight:700; color:#1d4ed8;">[${cq.chapter}] ${cq.title}</div>
+          <p style="margin:6px 0; font-size:14px;">${cq.passage}</p>
+          <div style="font-size:14px; font-weight:600; margin-bottom:10px;">${cq.subQuestions.map(sq => `<div>${sq}</div>`).join('')}</div>
+          <div style="border:1px dashed #94a3b8; border-radius:9px; padding:10px; background:#fff;">
+            <label class="field-label">খাতায় লেখা উত্তরের ছবি আপলোড করো</label>
+            <input type="file" accept="image/*" capture="environment" />
+            ${existingImg ? `<div><div style="color:#047857; font-size:12px; margin-top:6px;">ছবি যুক্ত হয়েছে: ${existingImg.name}</div><img src="${existingImg.dataUrl}" class="preview-img" alt="খাতার ছবি" /></div>` : ''}
+          </div>
+        `;
+        wrap.querySelector('input[type="file"]').addEventListener('change', e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          compressImageFile(file, url => {
+            state.cqImages[cq.id] = { name: file.name, cqTitle: cq.title, dataUrl: url };
+            renderExamQuestions();
+          });
+        });
+        cqBox.appendChild(wrap);
+      });
+    }
+
+    async function submitExam() {
+      if (state.submitted) return;
+      state.submitted = true;
+      clearInterval(state.timerInterval);
+
+      const aMcqs = getActiveMcqs();
+      let score = 0;
+      aMcqs.forEach(q => { if (state.answers[q.id] === q.answer) score += 1; });
+      const imagesArray = Object.values(state.cqImages);
+
+      const record = {
+        timestamp: new Date().toLocaleString('bn-BD'),
+        examTitle: state.examTitle,
+        studentName: state.studentName || 'নামহীন শিক্ষার্থী',
+        roll: state.studentRoll || '-',
+        score,
+        totalMcq: aMcqs.length,
+        cqImages: imagesArray
+      };
+
+      document.getElementById('studentExamArea').classList.add('hidden');
+      document.getElementById('studentResultArea').classList.remove('hidden');
+      document.getElementById('resultSummary').innerHTML =
+        `শিক্ষার্থী: <strong>${record.studentName}</strong> | MCQ স্কোর: <strong>${score} / ${aMcqs.length}</strong> | খাতার ছবি: <strong>${imagesArray.length}টি</strong>`;
+
+      document.getElementById('resultReviewList').innerHTML = aMcqs.map((q, i) => {
+        const ok = state.answers[q.id] === q.answer;
+        return `
+          <div class="review-card ${ok ? 'review-ok' : 'review-bad'}">
+            <div style="font-weight:600;">${i + 1}. ${q.question}</div>
+            <div style="font-size:13px; margin-top:4px;">সঠিক উত্তর: <strong>${BANGLA_LABELS[q.answer]}) ${q.options[q.answer]}</strong></div>
+            <div class="muted" style="font-size:12px; margin-top:3px;">${q.explanation || ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (BANK.webhookUrl && BANK.webhookUrl.trim()) {
+        const statusEl = document.getElementById('syncStatusText');
+        statusEl.textContent = 'Google Drive ও Google Sheet-এ রেকর্ড পাঠানো হচ্ছে...';
+        try {
+          await fetch(BANK.webhookUrl.trim(), {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+          });
+          statusEl.textContent = 'রেকর্ড Google Sheet ও Drive-এ পাঠানো হয়েছে।';
+        } catch (err) {
+          statusEl.textContent = 'Google Apps Script URL সংযোগ যাচাই করুন।';
+        }
+      }
+    }
+
+    // ইভেন্টসমূহ
+    document.getElementById('btnShowTeacher').addEventListener('click', () => {
+      document.getElementById('teacherSection').classList.remove('hidden');
+      document.getElementById('studentSection').classList.add('hidden');
+      renderTeacher();
+    });
+
+    document.getElementById('btnShowStudent').addEventListener('click', () => {
+      document.getElementById('teacherSection').classList.add('hidden');
+      document.getElementById('studentSection').classList.remove('hidden');
+    });
+
+    document.getElementById('btnUnlockTeacher').addEventListener('click', () => {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === state.teacherPin) {
+        state.unlocked = true;
+        document.getElementById('pinError').textContent = '';
+        document.getElementById('pinInput').value = '';
+        renderTeacher();
+      } else {
+        document.getElementById('pinError').textContent = 'ভুল PIN দিয়েছেন।';
+      }
+    });
+
+    document.getElementById('btnLockTeacher').addEventListener('click', () => {
+      state.unlocked = false;
+      renderTeacher();
+    });
+
+    document.getElementById('examTitleInput').addEventListener('input', e => {
+      state.examTitle = e.target.value || 'HSC বাংলা ১ম পত্র — পরীক্ষা';
+      updateHeader();
+    });
+
+    document.getElementById('durationInput').addEventListener('input', e => {
+      state.durationMinutes = Math.max(1, Number(e.target.value) || 20);
+      updateHeader();
+    });
+
+    document.getElementById('pinSettingInput').addEventListener('input', e => {
+      state.teacherPin = e.target.value.trim() || '1234';
+    });
+
+    document.getElementById('categorySelect').addEventListener('change', e => {
+      state.selectedCategory = e.target.value;
+      state.selectedChapter = 'ALL';
+      renderTeacher();
+    });
+
+    document.getElementById('subjectSelect').addEventListener('change', e => {
+      state.selectedSubject = e.target.value;
+      state.selectedChapter = 'ALL';
+      renderTeacher();
+    });
+
+    document.getElementById('btnSelectAllMcq').addEventListener('click', () => {
+      getFilteredMcqs().forEach(q => state.selectedMcqIds.add(q.id));
+      updateHeader();
+      renderTeacher();
+    });
+
+    document.getElementById('btnClearAllMcq').addEventListener('click', () => {
+      getFilteredMcqs().forEach(q => state.selectedMcqIds.delete(q.id));
+      updateHeader();
+      renderTeacher();
+    });
+
+    document.getElementById('btnSelectAllCq').addEventListener('click', () => {
+      getFilteredCqs().forEach(cq => state.selectedCqIds.add(cq.id));
+      updateHeader();
+      renderTeacher();
+    });
+
+    document.getElementById('btnClearAllCq').addEventListener('click', () => {
+      getFilteredCqs().forEach(cq => state.selectedCqIds.delete(cq.id));
+      updateHeader();
+      renderTeacher();
+    });
+
+    // ছোট ১-লাইনের Short Student Link তৈরি
+    document.getElementById('btnGenerateLink').addEventListener('click', () => {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const query = new URLSearchParams();
+      query.set('view', 'student');
+      query.set('d', String(state.durationMinutes));
+      query.set('t', state.examTitle);
+      if (state.selectedMcqIds.size > 0) query.set('m', [...state.selectedMcqIds].join(','));
+      if (state.selectedCqIds.size > 0) query.set('c', [...state.selectedCqIds].join(','));
+
+      state.shareLink = `${base}?${query.toString()}`;
+      const box = document.getElementById('shareLinkBox');
+      box.textContent = state.shareLink;
+      box.classList.remove('hidden');
+    });
+
+    // নির্ভরযোগ্য কপি বাটন
+    document.getElementById('btnCopyLink').addEventListener('click', async () => {
+      const btn = document.getElementById('btnCopyLink');
+      const box = document.getElementById('shareLinkBox');
+      const text = state.shareLink || (box ? box.textContent.trim() : '');
+      if (!text) {
+        alert('আগে "Short Student Link তৈরি করো" বাটনে ক্লিক করুন।');
+        return;
+      }
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (e) {}
+
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      if (ok) {
+        btn.textContent = 'কপি হয়েছে!';
+        setTimeout(() => { btn.textContent = 'লিংক কপি করো'; }, 1800);
+      }
+    });
+
+    document.getElementById('btnStartExam').addEventListener('click', () => {
+      const name = document.getElementById('studentNameInput').value.trim();
+      if (!name) {
+        alert('অনুগ্রহ করে শিক্ষার্থীর নাম লিখুন।');
+        return;
+      }
+      state.studentName = name;
+      state.studentRoll = document.getElementById('studentRollInput').value.trim();
+      state.answers = {};
+      state.cqImages = {};
+      state.submitted = false;
+      state.timeLeft = state.durationMinutes * 60;
+
+      document.getElementById('studentStartBox').classList.add('hidden');
+      document.getElementById('studentResultArea').classList.add('hidden');
+      document.getElementById('studentExamArea').classList.remove('hidden');
+      document.getElementById('studentInfoBadge').textContent =
+        `পরীক্ষার্থী: ${state.studentName} (রোল: ${state.studentRoll || '-'})`;
+      document.getElementById('timerDisplay').textContent = `বাকি সময়: ${formatSec(state.timeLeft)}`;
+
+      renderExamQuestions();
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.timeLeft -= 1;
+        document.getElementById('timerDisplay').textContent = `বাকি সময়: ${formatSec(Math.max(0, state.timeLeft))}`;
+        if (state.timeLeft <= 0) submitExam();
+      }, 1000);
+    });
+
+    document.getElementById('btnSubmitExam').addEventListener('click', submitExam);
+
+    document.getElementById('btnRetakeExam').addEventListener('click', () => {
+      document.getElementById('studentResultArea').classList.add('hidden');
+      document.getElementById('studentStartBox').classList.remove('hidden');
+    });
+
+    initFilters();
+    updateHeader();
+    renderTeacher();
+  </script>
+</body>
+</html>
