@@ -45,7 +45,7 @@
     .muted { color: #64748b; font-size: 13px; }
     .layout-grid {
       display: grid;
-      grid-template-columns: 290px 1fr;
+      grid-template-columns: 295px 1fr;
       gap: 16px;
       align-items: start;
     }
@@ -98,6 +98,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .chapter-btn.active {
       border-color: #2563eb;
@@ -182,7 +183,7 @@
   <div id="appRoot" class="container hidden">
     <div class="card header-box">
       <div>
-        <span class="badge" id="modeBadge">Smart Exam Portal • 4-Level Question Bank</span>
+        <span class="badge" id="modeBadge">Smart Exam Portal • Direct QB Engine</span>
         <h1 id="headerTitle">HSC বাংলা ১ম পত্র — অনলাইন পরীক্ষা</h1>
         <div class="muted" id="headerMeta">নির্বাচিত MCQ: 0টি | নির্বাচিত CQ: 0টি | সময়: 25 মিনিট</div>
       </div>
@@ -206,7 +207,7 @@
 
       <div id="teacherDashboard" class="hidden">
         <div class="layout-grid">
-          <!-- বাম পাশ: ৪-স্তরের ফিল্টার (Category -> Subject -> Paper -> Chapter) -->
+          <!-- বাম পাশ: ৪-স্তরের ফিল্টার -->
           <aside class="card sidebar">
             <h2>বিষয় ও অধ্যায় নির্বাচন</h2>
 
@@ -216,7 +217,7 @@
             <label class="field-label">২. বিষয় (Subject)</label>
             <select id="subjectSelect"></select>
 
-            <label class="field-label">৩. পত্র / অংশ (Paper)</label>
+            <label class="field-label">৩. অংশ / পত্র (Section)</label>
             <select id="paperSelect"></select>
 
             <label class="field-label">৪. অধ্যায়সমূহ (Chapters)</label>
@@ -251,10 +252,10 @@
             </div>
 
             <div class="card">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <h2 style="margin:0;" id="mcqHeading">MCQ প্রশ্ন তালিকা</h2>
                 <div style="display:flex; gap:6px;">
-                  <button class="btn btn-gray btn-sm" id="btnSelectAllMcq">এই অধ্যায়ের সব টিক</button>
+                  <button class="btn btn-gray btn-sm" id="btnSelectAllMcq">সব টিক</button>
                   <button class="btn btn-gray btn-sm" id="btnClearAllMcq">সব বাদ</button>
                 </div>
               </div>
@@ -262,10 +263,10 @@
             </div>
 
             <div class="card">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <h2 style="margin:0;" id="cqHeading">সৃজনশীল (CQ) প্রশ্ন তালিকা</h2>
                 <div style="display:flex; gap:6px;">
-                  <button class="btn btn-gray btn-sm" id="btnSelectAllCq">এই অধ্যায়ের সব টিক</button>
+                  <button class="btn btn-gray btn-sm" id="btnSelectAllCq">সব টিক</button>
                   <button class="btn btn-gray btn-sm" id="btnClearAllCq">সব বাদ</button>
                 </div>
               </div>
@@ -365,6 +366,130 @@
       submitted: false
     };
 
+    function cleanOptionText(opt) {
+      return String(opt || '').replace(/^[কখগঘ]\s*[\)\.]\s*/u, '').trim();
+    }
+
+    function normalizeAnswerIndex(ans, options) {
+      if (typeof ans === 'number' && ans >= 0 && ans < options.length) return ans;
+      const str = String(ans || '').trim();
+      const idxMap = { 'ক': 0, 'খ': 1, 'গ': 2, 'ঘ': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+      const firstChar = str.charAt(0).toLowerCase();
+      if (firstChar in idxMap) return idxMap[firstChar];
+      return 0;
+    }
+
+    function normalizeSubQuestions(cq) {
+      if (Array.isArray(cq.subQuestions) && cq.subQuestions.length) return cq.subQuestions;
+      if (cq.questions && typeof cq.questions === 'object') {
+        const out = [];
+        if (cq.questions.ka) out.push(`ক. ${cq.questions.ka}`);
+        if (cq.questions.kha) out.push(`খ. ${cq.questions.kha}`);
+        if (cq.questions.ga) out.push(`গ. ${cq.questions.ga}`);
+        if (cq.questions.gha) out.push(`ঘ. ${cq.questions.gha}`);
+        return out;
+      }
+      return [];
+    }
+
+    function formatHints(hints) {
+      if (!hints || typeof hints !== 'object') return '';
+      const parts = [];
+      if (hints.ka) parts.push(`ক: ${hints.ka}`);
+      if (hints.kha) parts.push(`খ: ${hints.kha}`);
+      if (hints.ga) parts.push(`গ: ${hints.ga}`);
+      if (hints.gha) parts.push(`ঘ: ${hints.gha}`);
+      return parts.join(' | ');
+    }
+
+    function ingestBankObject(obj, fallbackCategory, fallbackSubject) {
+      if (!obj || typeof obj !== 'object') return;
+      const category = obj.category || fallbackCategory || 'HSC';
+      const subject = obj.subject || fallbackSubject || 'বাংলা ১ম পত্র';
+
+      const groups = [];
+      if (Array.isArray(obj.gadya)) groups.push({ list: obj.gadya, defaultPaper: 'গদ্য' });
+      if (Array.isArray(obj.poddo)) groups.push({ list: obj.poddo, defaultPaper: 'পদ্য' });
+      if (Array.isArray(obj.sohopath)) groups.push({ list: obj.sohopath, defaultPaper: 'সহপাঠ' });
+      if (Array.isArray(obj.chapters)) groups.push({ list: obj.chapters, defaultPaper: 'সাধারণ' });
+
+      groups.forEach(({ list, defaultPaper }) => {
+        list.forEach((chap, cIdx) => {
+          const paper = chap.category || defaultPaper;
+          const chapter = chap.chapter_title || chap.chapter || `অধ্যায় ${cIdx + 1}`;
+          const prefix = `${paper}-${cIdx + 1}`;
+
+          (chap.mcqs || []).forEach((m, mIdx) => {
+            const rawOpts = Array.isArray(m.options) ? m.options : [];
+            const options = rawOpts.map(cleanOptionText);
+            const answer = normalizeAnswerIndex(m.answer, options);
+            BANK.mcqs.push({
+              id: `${prefix}-m${m.id || (mIdx + 1)}`,
+              category,
+              subject,
+              paper,
+              chapter,
+              question: m.question || '',
+              options,
+              answer,
+              explanation: m.explanation || ''
+            });
+          });
+
+          (chap.cqs || []).forEach((cq, qIdx) => {
+            BANK.cqs.push({
+              id: `${prefix}-c${cq.id || (qIdx + 1)}`,
+              category,
+              subject,
+              paper,
+              chapter,
+              title: cq.title || `সৃজনশীল প্রশ্ন - ${String(qIdx + 1).padStart(2, '0')}`,
+              passage: cq.passage || cq.stimulus || '',
+              subQuestions: normalizeSubQuestions(cq),
+              explanation: formatHints(cq.teacher_hints)
+            });
+          });
+        });
+      });
+
+      if (Array.isArray(obj.mcqs)) {
+        obj.mcqs.forEach((m, idx) => {
+          const opts = (m.options || []).map(cleanOptionText);
+          BANK.mcqs.push({
+            id: m.id || `ext-m${idx + 1}`,
+            category: m.category || category,
+            subject: m.subject || subject,
+            paper: m.paper || 'সাধারণ',
+            chapter: m.chapter || 'অধ্যায় ১',
+            question: m.question || '',
+            options: opts,
+            answer: normalizeAnswerIndex(m.answer, opts),
+            explanation: m.explanation || ''
+          });
+        });
+      }
+
+      if (Array.isArray(obj.cqs)) {
+        obj.cqs.forEach((cq, idx) => {
+          BANK.cqs.push({
+            id: cq.id || `ext-c${idx + 1}`,
+            category: cq.category || category,
+            subject: cq.subject || subject,
+            paper: cq.paper || 'সাধারণ',
+            chapter: cq.chapter || 'অধ্যায় ১',
+            title: cq.title || `সৃজনশীল প্রশ্ন - ${idx + 1}`,
+            passage: cq.passage || cq.stimulus || '',
+            subQuestions: normalizeSubQuestions(cq),
+            explanation: formatHints(cq.teacher_hints)
+          });
+        });
+      }
+    }
+
+    window.registerQuestionBankPart = function (part) {
+      ingestBankObject(part, 'HSC', 'বাংলা ১ম পত্র');
+    };
+
     function loadScriptFile(src) {
       return new Promise((resolve) => {
         const script = document.createElement('script');
@@ -387,15 +512,18 @@
       const subjects = [...new Set(all.filter(i => i.category === state.selectedCategory).map(i => i.subject))];
       state.selectedSubject = subjects[0] || '';
 
-      const papers = [...new Set(all.filter(i => i.category === state.selectedCategory && i.subject === state.selectedSubject).map(i => i.paper))];
+      const papers = [...new Set(all.filter(i =>
+        i.category === state.selectedCategory &&
+        i.subject === state.selectedSubject
+      ).map(i => i.paper))];
       state.selectedPaper = papers[0] || '';
       state.selectedChapter = 'ALL';
 
       if (!paramMcqIds && state.selectedMcqIds.size === 0) {
-        BANK.mcqs.slice(0, 6).forEach(q => state.selectedMcqIds.add(q.id));
+        BANK.mcqs.slice(0, 10).forEach(q => state.selectedMcqIds.add(q.id));
       }
       if (!paramCqIds && state.selectedCqIds.size === 0) {
-        BANK.cqs.slice(0, 1).forEach(q => state.selectedCqIds.add(q.id));
+        BANK.cqs.slice(0, 2).forEach(q => state.selectedCqIds.add(q.id));
       }
     }
 
@@ -412,7 +540,7 @@
       const cCount = getActiveCqs().length;
       document.getElementById('modeBadge').textContent = state.isStudentLink
         ? 'শিক্ষার্থী পরীক্ষা মোড'
-        : 'Smart Exam Portal • 4-Level Question Bank';
+        : 'Smart Exam Portal • Direct QB Engine';
       document.getElementById('headerTitle').textContent = state.examTitle;
       document.getElementById('headerMeta').textContent =
         `নির্বাচিত MCQ: ${mCount}টি | নির্বাচিত CQ: ${cCount}টি | সময়: ${state.durationMinutes} মিনিট`;
@@ -462,7 +590,7 @@
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = `chapter-btn ${state.selectedChapter === 'ALL' ? 'active' : ''}`;
-      allBtn.innerHTML = `<span>সব অধ্যায়</span><span>${chapters.length}টি</span>`;
+      allBtn.innerHTML = `<span>সব অধ্যায়</span><span class="muted">${chapters.length}টি</span>`;
       allBtn.addEventListener('click', () => {
         state.selectedChapter = 'ALL';
         renderTeacher();
@@ -518,7 +646,7 @@
 
       const filteredMcqs = getFilteredMcqs();
       document.getElementById('mcqHeading').textContent =
-        `MCQ — ${scopeLabel} | নির্বাচিত: ${getActiveMcqs().length}টি`;
+        `MCQ — ${scopeLabel} | মোট নির্বাচিত: ${getActiveMcqs().length}টি`;
 
       const mcqList = document.getElementById('teacherMcqList');
       mcqList.innerHTML = '';
@@ -530,7 +658,7 @@
         div.innerHTML = `
           <input type="checkbox" ${checked ? 'checked' : ''} style="margin-top:3px;" />
           <div>
-            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${q.chapter}] • ID: ${q.id}</div>
+            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${q.chapter}] • ${q.id}</div>
             <div style="font-weight:600; font-size:14px; margin:2px 0;">${idx + 1}. ${q.question}</div>
             <div class="muted" style="font-size:12px;">${q.options.map((o, i) => `${BANGLA_LABELS[i]}) ${o}${i === q.answer ? ' ✓' : ''}`).join('  |  ')}</div>
           </div>
@@ -546,7 +674,7 @@
 
       const filteredCqs = getFilteredCqs();
       document.getElementById('cqHeading').textContent =
-        `সৃজনশীল CQ — ${scopeLabel} | নির্বাচিত: ${getActiveCqs().length}টি`;
+        `সৃজনশীল CQ — ${scopeLabel} | মোট নির্বাচিত: ${getActiveCqs().length}টি`;
 
       const cqList = document.getElementById('teacherCqList');
       cqList.innerHTML = '';
@@ -558,7 +686,7 @@
         div.innerHTML = `
           <input type="checkbox" ${checked ? 'checked' : ''} style="margin-top:3px;" />
           <div>
-            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${cq.chapter}] ${cq.title} • ID: ${cq.id}</div>
+            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${cq.chapter}] ${cq.title} • ${cq.id}</div>
             <div style="font-size:13px; margin-top:3px;">${cq.passage}</div>
           </div>
         `;
@@ -879,16 +1007,13 @@
       document.getElementById('studentStartBox').classList.remove('hidden');
     });
 
-    window.registerQuestionBankPart = function (part) {
-      if (!part) return;
-      if (Array.isArray(part.mcqs)) BANK.mcqs.push(...part.mcqs);
-      if (Array.isArray(part.cqs)) BANK.cqs.push(...part.cqs);
-    };
-
     (async function boot() {
       const files = Array.isArray(MANIFEST.files) ? MANIFEST.files : [];
       for (const file of files) {
         await loadScriptFile(file);
+      }
+      if (typeof HSC_2027_BANGLA_1ST_BANK !== 'undefined') {
+        ingestBankObject(HSC_2027_BANGLA_1ST_BANK, 'HSC', 'বাংলা ১ম পত্র');
       }
       initFilters();
       updateHeader();
