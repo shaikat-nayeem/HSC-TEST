@@ -1,5 +1,5 @@
 window.EXAM_MANIFEST = {
-  webhookUrl: "https://script.google.com/macros/s/AKfycbyCJ5FlKDay31HUAJTSSDRNTgzyfswFCZLbYD5dK2vXW9u3iDlvZuu4XrL_rmKt0iA9/exec",
+  webhookUrl: "https://script.google.com/macros/s/AKfycbzvWGwCTfM1mhWyrTVOwtAnGXPiQGKGE6oYJA9-uzsGmgOejcZPeA7C_NTL30EnpkoB/exec",
   files: [
     "data/hsc-b1-QB.js"
   ]
