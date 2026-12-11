@@ -134,6 +134,7 @@
     .badge-green { background: #dcfce7; color: #166534; }
     .badge-amber { background: #fef3c7; color: #92400e; }
     .badge-slate { background: #e2e8f0; color: #334155; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
 
     .btn {
       border: none;
@@ -192,15 +193,20 @@
       align-items: center;
       gap: 10px;
     }
-    .short-link-box {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-family: monospace;
-      margin-top: 10px;
-      word-break: break-all;
+    .exam-card-live {
+      border-left: 4px solid #059669;
+      background: #f0fdf4;
+    }
+    .exam-card-draft {
+      border-left: 4px solid #94a3b8;
+    }
+    .exam-preview-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      font-size: 13px;
     }
     .timer-bar {
       position: sticky;
@@ -278,7 +284,7 @@
       <div class="nav-links" id="desktopNavLinks">
         <button type="button" class="nav-btn active" data-nav="home">লগইন / হোম</button>
         <button type="button" class="nav-btn hidden" data-nav="teacher_home" id="navTeacherHome">শিক্ষক প্যানেল</button>
-        <button type="button" class="nav-btn hidden" data-nav="teacher_exams" id="navTeacherExams">পরীক্ষাসমূহ</button>
+        <button type="button" class="nav-btn hidden" data-nav="teacher_exams" id="navTeacherExams">পরীক্ষাসমূহ (0)</button>
         <button type="button" class="nav-btn hidden" data-nav="teacher_eval" id="navTeacherEval">খাতা ও রেজাল্ট</button>
         <button type="button" class="nav-btn hidden" data-nav="student_home" id="navStudentHome">আমার ড্যাশবোর্ড</button>
         <button type="button" class="nav-btn hidden" data-nav="flashcards" id="navFlashcards">ফ্ল্যাশকার্ড</button>
@@ -292,7 +298,7 @@
     <div class="mobile-drawer" id="mobileNavDrawer">
       <button type="button" class="nav-btn active" data-nav="home">লগইন / হোম</button>
       <button type="button" class="nav-btn hidden" data-nav="teacher_home" id="mNavTeacherHome">শিক্ষক প্যানেল</button>
-      <button type="button" class="nav-btn hidden" data-nav="teacher_exams" id="mNavTeacherExams">পরীক্ষাসমূহ</button>
+      <button type="button" class="nav-btn hidden" data-nav="teacher_exams" id="mNavTeacherExams">পরীক্ষাসমূহ (0)</button>
       <button type="button" class="nav-btn hidden" data-nav="teacher_eval" id="mNavTeacherEval">খাতা ও রেজাল্ট</button>
       <button type="button" class="nav-btn hidden" data-nav="student_home" id="mNavStudentHome">আমার ড্যাশবোর্ড</button>
       <button type="button" class="nav-btn hidden" data-nav="flashcards" id="mNavFlashcards">ফ্ল্যাশকার্ড</button>
@@ -307,26 +313,24 @@
       <div class="card" style="text-align:center;">
         <span class="badge">Smart Exam • Live Event • Study Platform</span>
         <h1 style="margin-top:8px;">স্বাগতম! আপনার প্যানেল বেছে নিন</h1>
-        <p class="muted">শুরুতে কোনো পরীক্ষা ডিফল্ট হিসেবে খোলা থাকবে না। শিক্ষক বা শিক্ষার্থী হিসেবে লগইন করে কার্যক্রম শুরু করুন।</p>
+        <p class="muted">শিক্ষক বা শিক্ষার্থী হিসেবে লগইন করে কার্যক্রম শুরু করুন।</p>
       </div>
 
       <div class="grid-2">
-        <!-- শিক্ষক লগইন -->
         <div class="card">
           <span class="badge">Teacher Access</span>
           <h2 style="margin-top:6px;">শিক্ষক লগইন (Teacher Login)</h2>
-          <p class="muted">পরীক্ষা তৈরি, লাইভ ইভেন্ট সেটআপ, খাতা মূল্যায়ন ও লিডারবোর্ড নিয়ন্ত্রণের জন্য PIN দিন (ডিফল্ট: <strong>1234</strong>)।</p>
+          <p class="muted">পরীক্ষা তৈরি, লাইভ পাবলিশ, খাতা মূল্যায়ন ও লিডারবোর্ড নিয়ন্ত্রণের জন্য PIN দিন (ডিফল্ট: <strong>1234</strong>)।</p>
           <label class="field-label">শিক্ষক PIN</label>
           <input type="password" id="teacherPinLoginInput" placeholder="PIN লিখে Enter চাপুন..." />
           <div id="teacherLoginError" style="color:#be123c; font-size:12px; margin-top:6px;"></div>
           <button type="button" class="btn btn-blue" style="width:100%; margin-top:12px;" id="btnTeacherLoginSubmit">শিক্ষক প্যানেলে প্রবেশ করুন</button>
         </div>
 
-        <!-- শিক্ষার্থী লগইন -->
         <div class="card">
           <span class="badge badge-green">Student Access</span>
           <h2 style="margin-top:6px;">শিক্ষার্থী লগইন (Student Login)</h2>
-          <p class="muted">নাম ও রোল/আইডি দিয়ে ঢুকুন। একই আইডি/কী দিয়ে অন্য ডিভাইসেও ডেটা রিস্টোর করতে পারবেন।</p>
+          <p class="muted">নাম ও রোল/আইডি দিয়ে লগইন করলে শিক্ষকের Live করা পরীক্ষাগুলো দেখতে ও দিতে পারবেন।</p>
           <label class="field-label">শিক্ষার্থীর নাম</label>
           <input type="text" id="loginStudentName" placeholder="যেমন: তাসনিম" />
           <label class="field-label">রোল / স্টুডেন্ট আইডি</label>
@@ -336,10 +340,9 @@
         </div>
       </div>
 
-      <!-- ডেটা রিস্টোর / ব্যাকআপ -->
       <div class="card">
         <h2>ডেটা রিস্টোর ও ব্যাকআপ (Restore / Sync Key)</h2>
-        <p class="muted">অন্য ডিভাইস বা ব্রাউজারে আগের পরীক্ষার ইতিহাস, সেট করা পরীক্ষা ও রেজাল্ট রিস্টোর করতে ব্যাকআপ কোড পেস্ট করে রিস্টোর করুন।</p>
+        <p class="muted">অন্য ডিভাইসে তৈরি করা পরীক্ষা ও রেজাল্ট স্থানান্তর করতে ব্যাকআপ কোড কপি ও রিস্টোর করুন।</p>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button type="button" class="btn btn-gray btn-sm" id="btnExportBackup">ব্যাকআপ কোড কপি করুন</button>
           <input type="text" id="restoreCodeInput" placeholder="ব্যাকআপ কোড এখানে পেস্ট করুন..." style="flex:1; min-width:220px;" />
@@ -355,16 +358,16 @@
         <div>
           <span class="badge">Teacher Control Hub</span>
           <h1 style="margin-top:4px;">শিক্ষক ড্যাশবোর্ড</h1>
-          <div class="muted">নতুন পরীক্ষা তৈরি করতে নিচের <strong>Create an Exam</strong> বাটনে ক্লিক করুন।</div>
+          <div class="muted" id="teacherSummaryStats">মোট তৈরিকৃত পরীক্ষা: 0টি | বর্তমানে Live: 0টি</div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button type="button" class="btn btn-blue" id="btnOpenCreateExam">+ Create an Exam</button>
-          <button type="button" class="btn btn-gray" id="btnGoEvalFromHome">খাতা ও রেজাল্ট দেখুন</button>
-          <button type="button" class="btn btn-gray" id="btnGoExamsFromHome">পূর্ববর্তী পরীক্ষাসমূহ</button>
+          <button type="button" class="btn btn-green" id="btnGoExamsFromHome">পরীক্ষাসমূহ ও Live কন্ট্রোল</button>
+          <button type="button" class="btn btn-gray" id="btnGoEvalFromHome">খাতা ও রেজাল্ট</button>
         </div>
       </div>
 
-      <!-- Create an Exam ওয়ার্কফ্লো (শুধু বাটনে ক্লিক করলে ওপেন হবে) -->
+      <!-- Create an Exam বিল্ডার -->
       <div id="createExamBuilder" class="hidden">
         <div class="layout-grid">
           <aside class="card">
@@ -384,7 +387,7 @@
             <input type="number" min="0" id="randomMcqCount" value="10" />
             <label class="field-label">র‍্যান্ডম CQ সংখ্যা</label>
             <input type="number" min="0" id="randomCqCount" value="1" />
-            <button type="button" class="btn btn-green" style="width:100%; margin-top:10px;" id="btnGenerateRandomTest">Auto Random টেস্ট তৈরি করো</button>
+            <button type="button" class="btn btn-green" style="width:100%; margin-top:10px;" id="btnGenerateRandomTest">Auto Random বাছাই করো</button>
           </aside>
 
           <div>
@@ -400,9 +403,9 @@
               <div id="selectedCqReviewList"></div>
             </div>
 
-            <!-- পরীক্ষার বিবরণ, নম্বর ও Live Event উইন্ডো -->
+            <!-- পরীক্ষার বিবরণ, নম্বর ও সেভ বাটন -->
             <div class="card">
-              <h2>পরীক্ষার বিবরণ, নম্বর ও Live Event উইন্ডো</h2>
+              <h2>পরীক্ষার বিবরণ ও নম্বর সেটআপ</h2>
               <div class="grid-3">
                 <div>
                   <label class="field-label">পরীক্ষার নাম (Title)</label>
@@ -413,7 +416,7 @@
                   <input type="text" id="examCodeInput" value="Exam - 01" />
                 </div>
                 <div>
-                  <label class="field-label">পরীক্ষার সময়সীমা (মিনিট)</label>
+                  <label class="field-label">সময়সীমা (মিনিট)</label>
                   <input type="number" min="1" id="durationInput" value="25" />
                 </div>
                 <div>
@@ -425,28 +428,23 @@
                   <input type="number" min="1" step="1" id="cqMarkInput" value="10" />
                 </div>
                 <div>
-                  <label class="field-label">Live Event শুরু (তারিখ ও সময়)</label>
+                  <label class="field-label">Live Event শুরু (ঐচ্ছিক)</label>
                   <input type="datetime-local" id="liveStartInput" />
                 </div>
                 <div>
-                  <label class="field-label">Live উইন্ডো (ঘণ্টা, যেমন: 24)</label>
+                  <label class="field-label">Live ইভেন্ট উইন্ডো (ঘণ্টা)</label>
                   <input type="number" min="1" id="liveHoursInput" value="24" />
                 </div>
                 <div>
-                  <label class="field-label">শিক্ষক PIN পরিবর্তন</label>
+                  <label class="field-label">শিক্ষক PIN</label>
                   <input type="text" id="pinSettingInput" value="1234" />
                 </div>
               </div>
-              <div class="muted" style="margin-top:8px;">
-                নোট: শিক্ষার্থী যেকোনো সময় আগের পরীক্ষা দিতে পারবে; তবে লাইভ ইভেন্টের প্রাইজ/র‍্যাংক তালিকায় গণ্য হতে নির্ধারিত Live সময়ের মধ্যে পরীক্ষা সম্পন্ন করতে হবে।
-              </div>
 
-              <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
-                <button type="button" class="btn btn-blue" id="btnSaveAndGenerateLink">পরীক্ষা সেভ ও Short Link তৈরি করো</button>
-                <button type="button" class="btn btn-gray" id="btnCopyLink">লিংক কপি করো</button>
-                <button type="button" class="btn btn-gray" id="btnCloseCreateExam">বিল্ডার লুকান</button>
+              <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-blue" id="btnCreateAndSaveExam">পরীক্ষা তৈরি ও পরীক্ষাসমূহে সেভ করো</button>
+                <button type="button" class="btn btn-gray" id="btnCloseCreateExam">বাতিল / বন্ধ করো</button>
               </div>
-              <div class="short-link-box hidden" id="shareLinkBox"></div>
             </div>
 
             <!-- MCQ ব্যাংক -->
@@ -477,11 +475,20 @@
       </div>
     </section>
 
-    <!-- ২. শিক্ষকের তৈরি করা পরীক্ষাসমূহ ও Live সময় Extend -->
+    <!-- ২. পরীক্ষাসমূহ ট্যাব (এখান থেকে ১টা বা একাধিক পরীক্ষা Live / Off করা যাবে) -->
     <section id="teacherExamsSection" class="hidden">
       <div class="card">
-        <h2>তৈরিকৃত পরীক্ষাসমূহ ও Live সময় নিয়ন্ত্রণ</h2>
-        <p class="muted">পুরোনো পরীক্ষার প্রশ্ন দেখুন, লিংক কপি করুন, অথবা প্রয়োজনে Live সময় বাড়ান (Extend)।</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">পরীক্ষাসমূহ (Saved Exams & Live Control)</h2>
+            <div class="muted">আপনার তৈরি করা ২, ৫ বা ১০টি পরীক্ষা এখানে জমা থাকবে। যে পরীক্ষাগুলো <strong>Live</strong> করবেন, শুধু সেগুলোই শিক্ষার্থীর প্যানেলে দেখাবে।</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue btn-sm" id="btnNewExamFromTab">+ নতুন পরীক্ষা তৈরি করুন</button>
+            <button type="button" class="btn btn-green btn-sm" id="btnMakeAllLive">সবগুলো Live করুন</button>
+            <button type="button" class="btn btn-gray btn-sm" id="btnMakeAllDraft">সবগুলো Off রাখুন</button>
+          </div>
+        </div>
         <div id="teacherExamsList"></div>
       </div>
     </section>
@@ -503,9 +510,10 @@
         <div class="muted" id="studentProfileMeta"></div>
       </div>
 
-      <!-- সক্রিয় পরীক্ষা শুরু বা কোড/লিংক দিয়ে যুক্ত হওয়া -->
+      <!-- শুধুমাত্র শিক্ষকের Live করা পরীক্ষাগুলোই এখানে দেখাবে -->
       <div class="card" id="studentExamLauncherCard">
-        <h2>পরীক্ষা দিন (Live Event অথবা যেকোনো পূর্ববর্তী পরীক্ষা)</h2>
+        <h2>চলমান Live পরীক্ষাসমূহ</h2>
+        <p class="muted">শিক্ষক যে পরীক্ষাগুলো Live করেছেন, সেগুলো নিচে দেওয়া হলো। যেকোনো একটিতে ক্লিক করে পরীক্ষা শুরু করুন।</p>
         <div id="availableExamsForStudent"></div>
       </div>
 
@@ -575,7 +583,7 @@
   </div>
 
   <script>
-    const DB_KEY = 'smart_platform_db_v1';
+    const DB_KEY = 'smart_platform_db_v2';
     const BANGLA_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
     const MANIFEST = window.EXAM_MANIFEST || { webhookUrl: '', files: [] };
 
@@ -604,7 +612,6 @@
 
     function saveDb() {
       try {
-        // ছবি বাদ দিয়ে হালকা মেটাডেটা সংরক্ষণ যাতে localStorage পূর্ণ না হয়
         const lightSubs = db.submissions.map(s => ({
           ...s,
           cqImages: (s.cqImages || []).map(img => ({ name: img.name, cqTitle: img.cqTitle, dataUrl: '' }))
@@ -617,12 +624,9 @@
       } catch (e) {}
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const paramExamId = params.get('examId');
-
     const state = {
       role: null, // 'teacher' | 'student' | null
-      studentUser: null, // { name, roll }
+      studentUser: null,
       activeView: 'home',
       selectedCategory: '',
       selectedSubject: '',
@@ -630,14 +634,7 @@
       selectedChapter: 'ALL',
       selectedMcqIds: new Set(),
       selectedCqIds: new Set(),
-      draftTitle: 'HSC বাংলা ১ম পত্র — মূল্যায়ন',
-      draftCode: 'Exam - 01',
-      draftDuration: 25,
-      draftMcqMark: 1,
-      draftCqMark: 10,
-      draftLiveStart: '',
-      draftLiveHours: 24,
-      lastGeneratedLink: '',
+      expandedExamId: null,
       activeExam: null,
       timerInterval: null,
       timeLeft: 25 * 60,
@@ -754,21 +751,21 @@
       state.selectedChapter = 'ALL';
     }
 
-    function getLiveStatus(exam) {
+    function getEventWindowStatus(exam) {
       if (!exam || !exam.liveStart) {
-        return { isLive: true, label: 'Open / Anytime', badgeClass: 'badge-green' };
+        return { withinEvent: true, label: 'Open Event' };
       }
       const startMs = new Date(exam.liveStart).getTime();
       const hours = Number(exam.liveHours || 24);
       const endMs = startMs + hours * 3600 * 1000;
       const now = Date.now();
       if (now >= startMs && now <= endMs) {
-        return { isLive: true, label: 'LIVE EVENT চলমান', badgeClass: 'badge-green' };
+        return { withinEvent: true, label: 'Live Event Window' };
       }
       if (now < startMs) {
-        return { isLive: false, label: 'Upcoming Live', badgeClass: 'badge-amber' };
+        return { withinEvent: false, label: 'Scheduled Event' };
       }
-      return { isLive: false, label: 'Live শেষ (Practice উপলব্ধ)', badgeClass: 'badge-slate' };
+      return { withinEvent: false, label: 'Event Ended (Practice)' };
     }
 
     function buildExamLink(examId) {
@@ -799,9 +796,15 @@
       }
     }
 
-    function updateNavVisibility() {
+    function updateNavAndStats() {
       const isT = state.role === 'teacher';
       const isS = state.role === 'student';
+
+      const liveCount = db.exams.filter(e => e.isPublishedLive).length;
+      document.getElementById('navTeacherExams').textContent = `পরীক্ষাসমূহ (${db.exams.length})`;
+      document.getElementById('mNavTeacherExams').textContent = `পরীক্ষাসমূহ (${db.exams.length})`;
+      document.getElementById('teacherSummaryStats').textContent =
+        `মোট তৈরিকৃত পরীক্ষা: ${db.exams.length}টি | বর্তমানে Live (শিক্ষার্থীদের জন্য দৃশ্যমান): ${liveCount}টি`;
 
       ['navTeacherHome', 'navTeacherExams', 'navTeacherEval', 'mNavTeacherHome', 'mNavTeacherExams', 'mNavTeacherEval']
         .forEach(id => document.getElementById(id).classList.toggle('hidden', !isT));
@@ -829,6 +832,7 @@
         b.classList.toggle('active', b.getAttribute('data-nav') === view);
       });
 
+      updateNavAndStats();
       if (view === 'teacher_home') renderTeacherBuilder();
       if (view === 'teacher_exams') renderTeacherExams();
       if (view === 'teacher_eval') renderTeacherEvaluation();
@@ -942,37 +946,87 @@
     function renderTeacherExams() {
       const box = document.getElementById('teacherExamsList');
       if (!db.exams.length) {
-        box.innerHTML = '<div class="muted">এখনো কোনো পরীক্ষা তৈরি করা হয়নি।</div>';
+        box.innerHTML = '<div class="muted">এখনো কোনো পরীক্ষা তৈরি করা হয়নি। "+ নতুন পরীক্ষা তৈরি করুন" চেপে পরীক্ষা বানান।</div>';
         return;
       }
       box.innerHTML = '';
       db.exams.forEach(ex => {
-        const st = getLiveStatus(ex);
+        const isLive = Boolean(ex.isPublishedLive);
+        const isExpanded = state.expandedExamId === ex.id;
+        const totalMarks = (ex.mcqIds.length * ex.mcqMark) + (ex.cqIds.length * ex.cqMark);
+
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = `card ${isLive ? 'exam-card-live' : 'exam-card-draft'}`;
         card.style.marginBottom = '12px';
+
         card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:flex-start;">
             <div>
               <span class="badge badge-amber">${ex.examCode}</span>
-              <span class="badge ${st.badgeClass}" style="margin-left:6px;">${st.label}</span>
+              <span class="badge ${isLive ? 'badge-green' : 'badge-slate'}" style="margin-left:6px;">
+                ${isLive ? '● LIVE (শিক্ষার্থীরা দেখতে পাচ্ছে)' : '○ Draft / Hidden (শিক্ষার্থীরা দেখবে না)'}
+              </span>
               <h3 style="margin:6px 0 2px;">${ex.examTitle}</h3>
-              <div class="muted">MCQ: ${ex.mcqIds.length}×${ex.mcqMark} | CQ: ${ex.cqIds.length}×${ex.cqMark} | সময়: ${ex.durationMinutes} মিনিট | Live উইন্ডো: ${ex.liveHours || 24} ঘণ্টা</div>
+              <div class="muted">MCQ: ${ex.mcqIds.length}×${ex.mcqMark} | CQ: ${ex.cqIds.length}×${ex.cqMark} | মোট নম্বর: ${totalMarks} | সময়: ${ex.durationMinutes} মিনিট | তৈরি: ${ex.createdAt}</div>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <button type="button" class="btn ${isLive ? 'btn-gray' : 'btn-green'} btn-sm btn-toggle-live">
+                ${isLive ? 'Live বন্ধ করুন (Off)' : 'Live করুন (Publish)'}
+              </button>
+              <button type="button" class="btn btn-gray btn-sm btn-preview-qs">${isExpanded ? 'প্রশ্ন লুকান' : 'প্রশ্ন দেখুন'}</button>
               <button type="button" class="btn btn-blue btn-sm btn-copy-ex">লিংক কপি</button>
-              <button type="button" class="btn btn-green btn-sm btn-extend-ex">+24 ঘণ্টা Extend</button>
+              <button type="button" class="btn btn-gray btn-sm btn-extend-ex">+24h Extend</button>
+              <button type="button" class="btn btn-red-soft btn-sm btn-del-ex">মুছুন</button>
             </div>
           </div>
+          <div class="exam-preview-box ${isExpanded ? '' : 'hidden'}"></div>
         `;
+
+        card.querySelector('.btn-toggle-live').addEventListener('click', () => {
+          ex.isPublishedLive = !ex.isPublishedLive;
+          saveDb();
+          updateNavAndStats();
+          renderTeacherExams();
+        });
+
+        card.querySelector('.btn-preview-qs').addEventListener('click', () => {
+          state.expandedExamId = isExpanded ? null : ex.id;
+          renderTeacherExams();
+        });
+
         card.querySelector('.btn-copy-ex').addEventListener('click', e => {
           copyText(buildExamLink(ex.id), e.target, 'লিংক কপি');
         });
+
         card.querySelector('.btn-extend-ex').addEventListener('click', () => {
           ex.liveHours = Number(ex.liveHours || 24) + 24;
           saveDb();
           renderTeacherExams();
         });
+
+        card.querySelector('.btn-del-ex').addEventListener('click', () => {
+          db.exams = db.exams.filter(item => item.id !== ex.id);
+          saveDb();
+          updateNavAndStats();
+          renderTeacherExams();
+        });
+
+        if (isExpanded) {
+          const pBox = card.querySelector('.exam-preview-box');
+          const mList = ex.mcqIds.map(id => BANK.mcqs.find(q => q.id === id)).filter(Boolean);
+          const cList = ex.cqIds.map(id => BANK.cqs.find(q => q.id === id)).filter(Boolean);
+          pBox.innerHTML = `
+            <strong>নির্বাচিত MCQ (${mList.length}টি):</strong>
+            <ol style="margin:6px 0 10px; padding-left:20px;">
+              ${mList.map(q => `<li>[${q.chapter}] ${q.question} <em>(উত্তর: ${BANGLA_LABELS[q.answer]})</em></li>`).join('')}
+            </ol>
+            <strong>নির্বাচিত CQ (${cList.length}টি):</strong>
+            <ol style="margin:6px 0 0; padding-left:20px;">
+              ${cList.map(c => `<li>[${c.chapter}] ${c.passage}</li>`).join('')}
+            </ol>
+          `;
+        }
+
         box.appendChild(card);
       });
     }
@@ -1019,7 +1073,6 @@
             <label class="field-label" style="margin:0;">CQ নম্বর দিন (Max ${sub.cqTotal}):</label>
             <input type="number" min="0" max="${sub.cqTotal}" step="0.5" value="${cqScoreVal}" class="cq-mark-input" style="width:120px;" />
             <button type="button" class="btn btn-blue btn-sm btn-save-cq-mark">মার্কস সেভ ও প্রকাশ করো</button>
-            <span class="muted save-msg"></span>
           </div>
         `;
 
@@ -1038,20 +1091,23 @@
       document.getElementById('studentWelcomeTitle').textContent = `স্বাগতম, ${state.studentUser.name}`;
       document.getElementById('studentProfileMeta').textContent = `রোল / আইডি: ${state.studentUser.roll || '-'}`;
 
+      // শুধুমাত্র শিক্ষক যেগুলো Live করেছেন (isPublishedLive === true) সেগুলোই দেখাবে
+      const liveExams = db.exams.filter(ex => Boolean(ex.isPublishedLive));
       const listBox = document.getElementById('availableExamsForStudent');
-      if (!db.exams.length) {
-        listBox.innerHTML = '<div class="muted">শিক্ষক এখনো কোনো পরীক্ষা প্রকাশ করেননি। পরীক্ষা প্রকাশ হলে এখানে দেখা যাবে।</div>';
+
+      if (!liveExams.length) {
+        listBox.innerHTML = '<div class="muted">বর্তমানে কোনো Live পরীক্ষা চালু নেই। শিক্ষক পরীক্ষা Live করলে এখানে দেখা যাবে।</div>';
       } else {
         listBox.innerHTML = '';
-        db.exams.forEach(ex => {
-          const st = getLiveStatus(ex);
+        liveExams.forEach(ex => {
+          const ev = getEventWindowStatus(ex);
           const totalMarks = (ex.mcqIds.length * ex.mcqMark) + (ex.cqIds.length * ex.cqMark);
           const row = document.createElement('div');
           row.className = 'review-row';
           row.innerHTML = `
             <div>
               <span class="badge badge-amber">${ex.examCode}</span>
-              <span class="badge ${st.badgeClass}" style="margin-left:4px;">${st.label}</span>
+              <span class="badge badge-green" style="margin-left:4px;">LIVE • ${ev.label}</span>
               <div style="font-weight:700; font-size:15px; margin-top:4px;">${ex.examTitle}</div>
               <div class="muted">MCQ: ${ex.mcqIds.length}টি | CQ: ${ex.cqIds.length}টি | পূর্ণমান: ${totalMarks} | সময়: ${ex.durationMinutes} মিনিট</div>
             </div>
@@ -1229,7 +1285,7 @@
       const mcqTotal = mcqs.length * ex.mcqMark;
       const cqTotal = cqs.length * ex.cqMark;
       const imagesArr = Object.values(state.cqImages);
-      const liveInfo = getLiveStatus(ex);
+      const evInfo = getEventWindowStatus(ex);
 
       const submission = {
         id: 'sub-' + Date.now(),
@@ -1244,7 +1300,7 @@
         cqScore: cqs.length > 0 ? null : 0,
         cqTotal,
         evaluated: cqs.length === 0,
-        isLiveSubmission: liveInfo.isLive,
+        isLiveSubmission: evInfo.withinEvent,
         cqImages: imagesArr
       };
 
@@ -1376,7 +1432,6 @@
         state.studentUser = null;
         document.getElementById('teacherLoginError').textContent = '';
         document.getElementById('teacherPinLoginInput').value = '';
-        updateNavVisibility();
         navigateTo('teacher_home');
       } else {
         document.getElementById('teacherLoginError').textContent = 'ভুল PIN দিয়েছেন।';
@@ -1398,7 +1453,6 @@
       state.role = 'student';
       state.studentUser = { name, roll: roll || '-' };
       document.getElementById('studentLoginError').textContent = '';
-      updateNavVisibility();
       navigateTo('student_home');
     });
 
@@ -1407,15 +1461,21 @@
       state.role = null;
       state.studentUser = null;
       document.getElementById('createExamBuilder').classList.add('hidden');
-      updateNavVisibility();
       navigateTo('home');
     };
     document.getElementById('btnLogout').addEventListener('click', logoutHandler);
     document.getElementById('mBtnLogout').addEventListener('click', logoutHandler);
 
     document.getElementById('btnOpenCreateExam').addEventListener('click', () => {
+      state.selectedMcqIds.clear();
+      state.selectedCqIds.clear();
+      document.getElementById('examCodeInput').value = `Exam - ${String(db.exams.length + 1).padStart(2, '0')}`;
       document.getElementById('createExamBuilder').classList.remove('hidden');
       renderTeacherBuilder();
+    });
+    document.getElementById('btnNewExamFromTab').addEventListener('click', () => {
+      navigateTo('teacher_home');
+      document.getElementById('btnOpenCreateExam').click();
     });
     document.getElementById('btnCloseCreateExam').addEventListener('click', () => {
       document.getElementById('createExamBuilder').classList.add('hidden');
@@ -1446,7 +1506,6 @@
       renderTeacherBuilder();
     });
 
-    // Auto Random Test Generator
     document.getElementById('btnGenerateRandomTest').addEventListener('click', () => {
       const mNeed = Math.max(0, Number(document.getElementById('randomMcqCount').value) || 0);
       const cNeed = Math.max(0, Number(document.getElementById('randomCqCount').value) || 0);
@@ -1482,7 +1541,8 @@
       renderTeacherBuilder();
     });
 
-    document.getElementById('btnSaveAndGenerateLink').addEventListener('click', () => {
+    // পরীক্ষা তৈরি করে পরীক্ষাসমূহ ট্যাবে পাঠানো (ডিফল্ট Draft/Hidden, পরীক্ষাসমূহ ট্যাব থেকে Live করা যাবে)
+    document.getElementById('btnCreateAndSaveExam').addEventListener('click', () => {
       const mcqIds = [...state.selectedMcqIds];
       const cqIds = [...state.selectedCqIds];
       if (!mcqIds.length && !cqIds.length) {
@@ -1496,33 +1556,35 @@
         id: 'ex-' + Date.now(),
         createdAt: new Date().toLocaleString('bn-BD'),
         examTitle: document.getElementById('examTitleInput').value.trim() || 'পরীক্ষা',
-        examCode: document.getElementById('examCodeInput').value.trim() || 'Exam - 01',
+        examCode: document.getElementById('examCodeInput').value.trim() || `Exam - ${db.exams.length + 1}`,
         durationMinutes: Math.max(1, Number(document.getElementById('durationInput').value) || 25),
         mcqMark: Math.max(0.5, Number(document.getElementById('mcqMarkInput').value) || 1),
         cqMark: Math.max(1, Number(document.getElementById('cqMarkInput').value) || 10),
         liveStart: document.getElementById('liveStartInput').value || '',
         liveHours: Math.max(1, Number(document.getElementById('liveHoursInput').value) || 24),
+        isPublishedLive: false,
         mcqIds,
         cqIds
       };
 
       db.exams.unshift(examObj);
       saveDb();
-
-      state.lastGeneratedLink = buildExamLink(examObj.id);
-      const box = document.getElementById('shareLinkBox');
-      box.textContent = state.lastGeneratedLink;
-      box.classList.remove('hidden');
+      document.getElementById('createExamBuilder').classList.add('hidden');
+      navigateTo('teacher_exams');
     });
 
-    document.getElementById('btnCopyLink').addEventListener('click', e => {
-      const box = document.getElementById('shareLinkBox');
-      const txt = state.lastGeneratedLink || (box ? box.textContent.trim() : '');
-      if (!txt) {
-        alert('আগে "পরীক্ষা সেভ ও Short Link তৈরি করো" চাপুন।');
-        return;
-      }
-      copyText(txt, e.target, 'লিংক কপি করো');
+    document.getElementById('btnMakeAllLive').addEventListener('click', () => {
+      db.exams.forEach(ex => { ex.isPublishedLive = true; });
+      saveDb();
+      updateNavAndStats();
+      renderTeacherExams();
+    });
+
+    document.getElementById('btnMakeAllDraft').addEventListener('click', () => {
+      db.exams.forEach(ex => { ex.isPublishedLive = false; });
+      saveDb();
+      updateNavAndStats();
+      renderTeacherExams();
     });
 
     document.getElementById('btnSubmitStudentExam').addEventListener('click', submitStudentExam);
@@ -1547,7 +1609,6 @@
       renderFlashcard();
     });
 
-    // ব্যাকআপ ও রিস্টোর
     document.getElementById('btnExportBackup').addEventListener('click', e => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(db))));
       copyText(code, e.target, 'ব্যাকআপ কোড কপি করুন');
@@ -1580,7 +1641,6 @@
         ingestBankObject(HSC_2027_BANGLA_1ST_BANK, 'HSC', 'বাংলা ১ম পত্র');
       }
       initFilters();
-      updateNavVisibility();
       navigateTo('home');
       document.getElementById('appRoot').classList.remove('hidden');
     })();
