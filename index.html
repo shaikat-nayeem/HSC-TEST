@@ -14,6 +14,89 @@
       color: #0f172a;
       line-height: 1.5;
     }
+
+    /* Top Navbar & Mobile Hamburger */
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      color: #0f172a;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2563eb;
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: #f1f5f9; }
+    .nav-btn.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .hamburger-btn {
+      display: none;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      color: #0f172a;
+    }
+    .mobile-drawer {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 18px 14px;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer .nav-btn {
+      text-align: left;
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger-btn { display: inline-flex; align-items: center; justify-content: center; }
+    }
+
     .container { max-width: 1180px; margin: 0 auto; padding: 18px; }
     .card {
       background: #ffffff;
@@ -39,6 +122,11 @@
       background: #eff6ff;
       color: #1d4ed8;
       margin-bottom: 4px;
+    }
+    .badge-amber {
+      background: #fef3c7;
+      color: #92400e;
+      margin-left: 6px;
     }
     h1 { margin: 0; font-size: 20px; }
     h2 { margin: 0 0 12px; font-size: 16px; }
@@ -66,6 +154,7 @@
     .btn-green { background: #059669; color: #fff; }
     .btn-green:hover { background: #047857; }
     .btn-gray { background: #e2e8f0; color: #1e293b; }
+    .btn-dark { background: #0f172a; color: #fff; }
     .btn-red-soft { background: #fee2e2; color: #b91c1c; }
     .btn-red-soft:hover { background: #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
@@ -109,6 +198,21 @@
       align-items: flex-start;
       gap: 12px;
     }
+    .archive-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .archive-details {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+    }
     .short-link-box {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
@@ -122,7 +226,7 @@
     }
     .timer-bar {
       position: sticky;
-      top: 8px;
+      top: 58px;
       z-index: 20;
       background: #fffbeb;
       border: 1px solid #fcd34d;
@@ -172,24 +276,48 @@
   </style>
 </head>
 <body>
+  <!-- Top Navigation Bar (Desktop + Mobile Hamburger) -->
+  <nav class="navbar" id="mainNavbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Smart Study & Exam</span>
+      </div>
+
+      <div class="nav-links" id="desktopNavLinks">
+        <button type="button" class="nav-btn active" data-nav="teacher">শিক্ষক ড্যাশবোর্ড</button>
+        <button type="button" class="nav-btn" data-nav="history" id="navHistoryDesktop">পূর্ববর্তী পরীক্ষা (0)</button>
+        <button type="button" class="nav-btn" data-nav="student">শিক্ষার্থী প্রিভিউ</button>
+      </div>
+
+      <button type="button" class="hamburger-btn" id="hamburgerToggle" aria-label="মেনু খুলুন">☰</button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileNavDrawer">
+      <button type="button" class="nav-btn active" data-nav="teacher">শিক্ষক ড্যাশবোর্ড</button>
+      <button type="button" class="nav-btn" data-nav="history" id="navHistoryMobile">পূর্ববর্তী পরীক্ষা (0)</button>
+      <button type="button" class="nav-btn" data-nav="student">শিক্ষার্থী প্রিভিউ</button>
+    </div>
+  </nav>
+
   <div id="appRoot" class="container hidden">
+    <!-- Exam Summary Banner -->
     <div class="card header-box">
       <div>
-        <span class="badge" id="modeBadge">Smart Exam Portal • Direct QB Engine</span>
+        <div>
+          <span class="badge" id="modeBadge">Smart Exam Portal</span>
+          <span class="badge badge-amber" id="examCodeBadge">Exam - 01</span>
+        </div>
         <h1 id="headerTitle">HSC বাংলা ১ম পত্র — অনলাইন পরীক্ষা</h1>
-        <div class="muted" id="headerMeta">নির্বাচিত MCQ: 0টি | নির্বাচিত CQ: 0টি | সময়: 25 মিনিট</div>
-      </div>
-      <div id="topNavButtons" style="display:flex; gap:8px;">
-        <button class="btn btn-blue" id="btnShowTeacher">শিক্ষক প্যানেল</button>
-        <button class="btn btn-green" id="btnShowStudent">শিক্ষার্থী প্রিভিউ</button>
+        <div class="muted" id="headerMeta">MCQ: 0টি | CQ: 0টি | মোট নম্বর: 0 | সময়: 25 মিনিট</div>
       </div>
     </div>
 
-    <!-- শিক্ষক প্যানেল -->
+    <!-- ১. শিক্ষক ড্যাশবোর্ড ভিউ -->
     <div id="teacherSection">
       <div class="card" id="pinLockBox" style="max-width:420px; margin:24px auto;">
         <h2>শিক্ষক PIN দিন</h2>
-        <p class="muted">ড্যাশবোর্ড খুলতে PIN লিখুন (ডিফল্ট PIN: <strong>1234</strong>)।</p>
+        <p class="muted">ড্যাশবোর্ড ও পূর্ববর্তী পরীক্ষার আর্কাইভ খুলতে PIN লিখুন (ডিফল্ট PIN: <strong>1234</strong>)।</p>
         <div style="margin:10px 0;">
           <input type="password" id="pinInput" placeholder="PIN লিখুন" />
         </div>
@@ -199,7 +327,7 @@
 
       <div id="teacherDashboard" class="hidden">
         <div class="layout-grid">
-          <!-- বাম পাশ: ড্রপডাউন ফিল্টার (স্বাভাবিক ফ্লোতে, নিচে স্ক্রল হয়ে যাবে না) -->
+          <!-- বাম পাশ: ড্রপডাউন ফিল্টার -->
           <aside class="card">
             <h2>বিষয় ও অধ্যায় (Dropdown)</h2>
 
@@ -216,15 +344,15 @@
             <select id="chapterSelect"></select>
           </aside>
 
-          <!-- ডান পাশ: সিলেক্টেড প্রশ্ন রিভিউ, লিংক তৈরি ও প্রশ্ন নির্বাচন -->
+          <!-- ডান পাশ: সিলেক্টেড প্রশ্ন রিভিউ, পরীক্ষা সেটআপ ও প্রশ্নব্যাংক -->
           <div>
-            <!-- সিলেক্ট করা প্রশ্ন রিভিউ ও বাদ দেওয়ার প্যানেল -->
-            <div class="card" id="selectedReviewCard">
+            <!-- সিলেক্ট করা প্রশ্ন রিভিউ প্যানেল -->
+            <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <h2 style="margin:0;" id="reviewPanelTitle">নির্বাচিত প্রশ্ন রিভিউ (MCQ: 0 | CQ: 0)</h2>
                 <button class="btn btn-red-soft btn-sm" id="btnClearAllSelected">সব সিলেকশন মুছুন</button>
               </div>
-              <p class="muted" style="margin:4px 0 10px;">একাধিক অধ্যায় থেকে প্রশ্ন বেছে নেওয়ার পর এখানে চূড়ান্ত তালিকা দেখে অপ্রয়োজনীয় প্রশ্ন বাদ দিতে পারবেন।</p>
+              <p class="muted" style="margin:4px 0 10px;">একাধিক অধ্যায় থেকে প্রশ্ন বাছাই করার পর এখানে চূড়ান্ত তালিকা দেখে অপ্রয়োজনীয় প্রশ্ন বাদ দিতে পারবেন।</p>
 
               <h3>নির্বাচিত MCQসমূহ</h3>
               <div id="selectedMcqReviewList"></div>
@@ -233,17 +361,29 @@
               <div id="selectedCqReviewList"></div>
             </div>
 
-            <!-- পরীক্ষা সেটআপ ও শর্ট লিংক -->
+            <!-- পরীক্ষা সেটআপ, নম্বর ও সংরক্ষণ -->
             <div class="card">
-              <h2>পরীক্ষা সেটআপ ও Short Student Link</h2>
-              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+              <h2>পরীক্ষা সেটআপ, নম্বর ও Student Link</h2>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
                 <div>
-                  <label class="field-label">পরীক্ষার শিরোনাম</label>
+                  <label class="field-label">পরীক্ষার নাম (Title)</label>
                   <input type="text" id="examTitleInput" value="HSC বাংলা ১ম পত্র — পরীক্ষা" />
+                </div>
+                <div>
+                  <label class="field-label">পরীক্ষা নম্বর / কোড</label>
+                  <input type="text" id="examCodeInput" value="Exam - 01" placeholder="যেমন: Exam - 01" />
                 </div>
                 <div>
                   <label class="field-label">সময় (মিনিট)</label>
                   <input type="number" min="1" id="durationInput" value="25" />
+                </div>
+                <div>
+                  <label class="field-label">প্রতি MCQ নম্বর</label>
+                  <input type="number" min="0.5" step="0.5" id="mcqMarkInput" value="1" />
+                </div>
+                <div>
+                  <label class="field-label">প্রতি CQ নম্বর</label>
+                  <input type="number" min="1" step="1" id="cqMarkInput" value="10" />
                 </div>
                 <div>
                   <label class="field-label">শিক্ষক PIN</label>
@@ -251,8 +391,8 @@
                 </div>
               </div>
 
-              <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
-                <button class="btn btn-blue" id="btnGenerateLink">Short Student Link তৈরি করো</button>
+              <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-blue" id="btnSaveAndGenerateLink">পরীক্ষা সেভ ও Short Link তৈরি করো</button>
                 <button class="btn btn-gray" id="btnCopyLink">লিংক কপি করো</button>
                 <button class="btn btn-gray" id="btnLockTeacher">লক করো</button>
               </div>
@@ -287,11 +427,25 @@
       </div>
     </div>
 
-    <!-- শিক্ষার্থী পরীক্ষা প্যানেল -->
+    <!-- ২. পূর্ববর্তী পরীক্ষা (Previous Exams Archive) ভিউ -->
+    <div id="historySection" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">পূর্ববর্তী পরীক্ষাসমূহ (Saved Exam Sets)</h2>
+            <div class="muted">পূর্বে নেওয়া সব পরীক্ষার প্রশ্নপত্র দেখুন, লিংক কপি করুন অথবা পুনরায় ড্যাশবোর্ডে লোড করুন।</div>
+          </div>
+          <button class="btn btn-blue btn-sm" id="btnBackToDashboard">ড্যাশবোর্ডে ফিরুন</button>
+        </div>
+        <div id="savedExamsContainer"></div>
+      </div>
+    </div>
+
+    <!-- ৩. শিক্ষার্থী পরীক্ষা প্যানেল -->
     <div id="studentSection" class="hidden">
-      <div class="card" id="studentStartBox" style="max-width:440px; margin:24px auto;">
+      <div class="card" id="studentStartBox" style="max-width:460px; margin:24px auto;">
         <h2 style="text-align:center;">পরীক্ষা শুরু করুন</h2>
-        <p class="muted" style="text-align:center;">নির্ধারিত সময়ে MCQ উত্তর দিন এবং CQ প্রশ্ন দেখে খাতায় লিখে ছবি আপলোড করুন।</p>
+        <p class="muted" id="studentExamBrief" style="text-align:center;"></p>
         <div style="margin-bottom:10px;">
           <label class="field-label">শিক্ষার্থীর নাম</label>
           <input type="text" id="studentNameInput" placeholder="নাম লেখো" />
@@ -310,12 +464,12 @@
         </div>
 
         <div class="card" id="examMcqCard">
-          <h2>ক-বিভাগ: বহুনির্বাচনি প্রশ্ন (MCQ)</h2>
+          <h2 id="studentMcqSectionTitle">ক-বিভাগ: বহুনির্বাচনি প্রশ্ন (MCQ)</h2>
           <div id="examMcqList"></div>
         </div>
 
         <div class="card" id="examCqCard">
-          <h2>খ-বিভাগ: সৃজনশীল প্রশ্ন (CQ — খাতায় লিখে ছবি আপলোড করো)</h2>
+          <h2 id="studentCqSectionTitle">খ-বিভাগ: সৃজনশীল প্রশ্ন (CQ — খাতায় লিখে ছবি আপলোড করো)</h2>
           <div id="examCqList"></div>
         </div>
 
@@ -338,6 +492,8 @@
   </div>
 
   <script>
+    const ARCHIVE_STORAGE_KEY = 'smart_exam_portal_archive_v1';
+    const SETTINGS_STORAGE_KEY = 'smart_exam_portal_settings_v1';
     const BANGLA_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
     const MANIFEST = window.EXAM_MANIFEST || { webhookUrl: '', files: [] };
 
@@ -350,22 +506,50 @@
     const params = new URLSearchParams(window.location.search);
     const isStudentLink = params.get('view') === 'student';
     const paramTitle = params.get('t');
+    const paramCode = params.get('code');
     const paramDuration = Number(params.get('d'));
+    const paramMcqMark = Number(params.get('mm'));
+    const paramCqMark = Number(params.get('cm'));
     const paramMcqIds = params.get('m') ? params.get('m').split(',').filter(Boolean) : null;
     const paramCqIds = params.get('c') ? params.get('c').split(',').filter(Boolean) : null;
 
+    function loadSavedArchive() {
+      try {
+        const list = JSON.parse(localStorage.getItem(ARCHIVE_STORAGE_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function loadSavedSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || 'null') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    const savedSettings = loadSavedSettings();
+
     const state = {
       isStudentLink,
+      activeTab: isStudentLink ? 'student' : 'teacher',
       unlocked: false,
-      teacherPin: '1234',
-      examTitle: paramTitle || 'HSC বাংলা ১ম পত্র — পরীক্ষা',
-      durationMinutes: paramDuration > 0 ? paramDuration : 25,
+      teacherPin: savedSettings.teacherPin || '1234',
+      examTitle: paramTitle || savedSettings.examTitle || 'HSC বাংলা ১ম পত্র — পরীক্ষা',
+      examCode: paramCode || savedSettings.examCode || 'Exam - 01',
+      durationMinutes: paramDuration > 0 ? paramDuration : (savedSettings.durationMinutes || 25),
+      mcqMark: paramMcqMark > 0 ? paramMcqMark : (savedSettings.mcqMark || 1),
+      cqMark: paramCqMark > 0 ? paramCqMark : (savedSettings.cqMark || 10),
       selectedCategory: '',
       selectedSubject: '',
       selectedPaper: '',
       selectedChapter: 'ALL',
       selectedMcqIds: new Set(paramMcqIds || []),
       selectedCqIds: new Set(paramCqIds || []),
+      savedExams: loadSavedArchive(),
+      expandedArchiveId: null,
       shareLink: '',
       timerInterval: null,
       timeLeft: 25 * 60,
@@ -375,6 +559,26 @@
       studentRoll: '',
       submitted: false
     };
+
+    function persistSettings() {
+      if (state.isStudentLink) return;
+      try {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+          teacherPin: state.teacherPin,
+          examTitle: state.examTitle,
+          examCode: state.examCode,
+          durationMinutes: state.durationMinutes,
+          mcqMark: state.mcqMark,
+          cqMark: state.cqMark
+        }));
+      } catch (e) {}
+    }
+
+    function persistArchive() {
+      try {
+        localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(state.savedExams));
+      } catch (e) {}
+    }
 
     function cleanOptionText(opt) {
       return String(opt || '').replace(/^[কখগঘ]\s*[\)\.]\s*/u, '').trim();
@@ -545,23 +749,91 @@
       return BANK.cqs.filter(q => state.selectedCqIds.has(q.id));
     }
 
+    function buildStudentShareUrl(examObj) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const query = new URLSearchParams();
+      query.set('view', 'student');
+      query.set('code', examObj.examCode || 'Exam - 01');
+      query.set('t', examObj.examTitle || 'পরীক্ষা');
+      query.set('d', String(examObj.durationMinutes || 25));
+      query.set('mm', String(examObj.mcqMark || 1));
+      query.set('cm', String(examObj.cqMark || 10));
+      if (examObj.mcqIds && examObj.mcqIds.length > 0) query.set('m', examObj.mcqIds.join(','));
+      if (examObj.cqIds && examObj.cqIds.length > 0) query.set('c', examObj.cqIds.join(','));
+      return `${base}?${query.toString()}`;
+    }
+
+    function copyTextToClipboard(text, btnElement, defaultLabel) {
+      if (!text) return;
+      const onDone = () => {
+        if (btnElement) {
+          btnElement.textContent = 'কপি হয়েছে!';
+          setTimeout(() => { btnElement.textContent = defaultLabel; }, 1800);
+        }
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => {
+          fallbackCopy(text, onDone);
+        });
+      } else {
+        fallbackCopy(text, onDone);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      if (document.execCommand('copy') && cb) cb();
+      document.body.removeChild(ta);
+    }
+
     function updateHeader() {
       const mCount = getActiveMcqs().length;
       const cCount = getActiveCqs().length;
+      const totalMcqMarks = mCount * state.mcqMark;
+      const totalCqMarks = cCount * state.cqMark;
+      const totalMarks = totalMcqMarks + totalCqMarks;
+
       document.getElementById('modeBadge').textContent = state.isStudentLink
         ? 'শিক্ষার্থী পরীক্ষা মোড'
-        : 'Smart Exam Portal • Direct QB Engine';
+        : 'Smart Exam Portal';
+      document.getElementById('examCodeBadge').textContent = state.examCode || 'Exam - 01';
       document.getElementById('headerTitle').textContent = state.examTitle;
       document.getElementById('headerMeta').textContent =
-        `নির্বাচিত MCQ: ${mCount}টি | নির্বাচিত CQ: ${cCount}টি | সময়: ${state.durationMinutes} মিনিট`;
+        `MCQ: ${mCount}টি (${totalMcqMarks} নম্বর) | CQ: ${cCount}টি (${totalCqMarks} নম্বর) | মোট নম্বর: ${totalMarks} | সময়: ${state.durationMinutes} মিনিট`;
+
+      document.getElementById('studentExamBrief').textContent =
+        `${state.examCode} • মোট প্রশ্ন: ${mCount}টি MCQ + ${cCount}টি CQ | পূর্ণমান: ${totalMarks} | সময়: ${state.durationMinutes} মিনিট`;
       document.getElementById('btnStartExam').textContent =
         `পরীক্ষা শুরু করো (${state.durationMinutes} মিনিট)`;
 
+      document.getElementById('navHistoryDesktop').textContent = `পূর্ববর্তী পরীক্ষা (${state.savedExams.length})`;
+      document.getElementById('navHistoryMobile').textContent = `পূর্ববর্তী পরীক্ষা (${state.savedExams.length})`;
+
       if (state.isStudentLink) {
-        document.getElementById('topNavButtons').classList.add('hidden');
-        document.getElementById('teacherSection').classList.add('hidden');
-        document.getElementById('studentSection').classList.remove('hidden');
+        document.getElementById('mainNavbar').classList.add('hidden');
       }
+    }
+
+    function switchTab(tabName) {
+      if (state.isStudentLink) tabName = 'student';
+      state.activeTab = tabName;
+
+      document.getElementById('teacherSection').classList.toggle('hidden', tabName !== 'teacher');
+      document.getElementById('historySection').classList.toggle('hidden', tabName !== 'history');
+      document.getElementById('studentSection').classList.toggle('hidden', tabName !== 'student');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === tabName);
+      });
+      document.getElementById('mobileNavDrawer').classList.remove('open');
+
+      if (tabName === 'teacher') renderTeacher();
+      if (tabName === 'history') renderArchiveHistory();
     }
 
     function renderSidebarDropdowns() {
@@ -686,6 +958,13 @@
       document.getElementById('teacherDashboard').classList.toggle('hidden', !state.unlocked);
       if (!state.unlocked) return;
 
+      document.getElementById('examTitleInput').value = state.examTitle;
+      document.getElementById('examCodeInput').value = state.examCode;
+      document.getElementById('durationInput').value = state.durationMinutes;
+      document.getElementById('mcqMarkInput').value = state.mcqMark;
+      document.getElementById('cqMarkInput').value = state.cqMark;
+      document.getElementById('pinSettingInput').value = state.teacherPin;
+
       renderSidebarDropdowns();
       renderSelectedReviewPanel();
 
@@ -745,6 +1024,92 @@
       });
     }
 
+    function renderArchiveHistory() {
+      const box = document.getElementById('savedExamsContainer');
+      if (!state.unlocked) {
+        box.innerHTML = '<div class="muted">পূর্ববর্তী পরীক্ষাগুলো দেখতে প্রথমে শিক্ষক ড্যাশবোর্ডে PIN দিয়ে আনলক করুন।</div>';
+        return;
+      }
+      if (!state.savedExams.length) {
+        box.innerHTML = '<div class="muted">এখনো কোনো পরীক্ষা সেভ করা হয়নি। ড্যাশবোর্ড থেকে "পরীক্ষা সেভ ও Short Link তৈরি করো" চাপলে এখানে জমা হবে।</div>';
+        return;
+      }
+
+      box.innerHTML = '';
+      state.savedExams.forEach(item => {
+        const totalMarks = (item.mcqIds.length * item.mcqMark) + (item.cqIds.length * item.cqMark);
+        const isExpanded = state.expandedArchiveId === item.id;
+        const card = document.createElement('div');
+        card.className = 'archive-card';
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <span class="badge badge-amber" style="margin-left:0;">${item.examCode}</span>
+              <span class="muted" style="margin-left:8px; font-size:12px;">তারিখ: ${item.createdAt}</span>
+              <div style="font-size:16px; font-weight:700; margin-top:4px;">${item.examTitle}</div>
+              <div class="muted">MCQ: ${item.mcqIds.length}টি | CQ: ${item.cqIds.length}টি | মোট নম্বর: ${totalMarks} | সময়: ${item.durationMinutes} মিনিট</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-gray btn-sm btn-view-qs">${isExpanded ? 'প্রশ্ন লুকান' : 'প্রশ্ন দেখুন'}</button>
+              <button type="button" class="btn btn-blue btn-sm btn-copy-arch">লিংক কপি</button>
+              <button type="button" class="btn btn-green btn-sm btn-load-arch">ড্যাশবোর্ডে লোড</button>
+              <button type="button" class="btn btn-red-soft btn-sm btn-del-arch">মুছুন</button>
+            </div>
+          </div>
+          <div class="archive-details ${isExpanded ? '' : 'hidden'}"></div>
+        `;
+
+        card.querySelector('.btn-view-qs').addEventListener('click', () => {
+          state.expandedArchiveId = isExpanded ? null : item.id;
+          renderArchiveHistory();
+        });
+
+        card.querySelector('.btn-copy-arch').addEventListener('click', e => {
+          const url = buildStudentShareUrl(item);
+          copyTextToClipboard(url, e.target, 'লিংক কপি');
+        });
+
+        card.querySelector('.btn-load-arch').addEventListener('click', () => {
+          state.examTitle = item.examTitle;
+          state.examCode = item.examCode;
+          state.durationMinutes = item.durationMinutes;
+          state.mcqMark = item.mcqMark;
+          state.cqMark = item.cqMark;
+          state.selectedMcqIds = new Set(item.mcqIds);
+          state.selectedCqIds = new Set(item.cqIds);
+          updateHeader();
+          switchTab('teacher');
+        });
+
+        card.querySelector('.btn-del-arch').addEventListener('click', () => {
+          state.savedExams = state.savedExams.filter(x => x.id !== item.id);
+          persistArchive();
+          updateHeader();
+          renderArchiveHistory();
+        });
+
+        if (isExpanded) {
+          const detailBox = card.querySelector('.archive-details');
+          const matchedMcqs = item.mcqIds.map(id => BANK.mcqs.find(q => q.id === id)).filter(Boolean);
+          const matchedCqs = item.cqIds.map(id => BANK.cqs.find(q => q.id === id)).filter(Boolean);
+
+          let html = `<strong>MCQ প্রশ্নসমূহ (${matchedMcqs.length}টি):</strong><ol style="margin:6px 0 12px; padding-left:20px; font-size:13px;">`;
+          matchedMcqs.forEach(q => {
+            html += `<li style="margin-bottom:4px;">[${q.chapter}] ${q.question} <em>(উত্তর: ${BANGLA_LABELS[q.answer]})</em></li>`;
+          });
+          html += `</ol><strong>সৃজনশীল CQসমূহ (${matchedCqs.length}টি):</strong><ol style="margin:6px 0 0; padding-left:20px; font-size:13px;">`;
+          matchedCqs.forEach(cq => {
+            html += `<li style="margin-bottom:4px;">[${cq.chapter}] ${cq.passage}</li>`;
+          });
+          html += `</ol>`;
+          detailBox.innerHTML = html;
+        }
+
+        box.appendChild(card);
+      });
+    }
+
     function formatSec(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
@@ -775,6 +1140,11 @@
 
       document.getElementById('examMcqCard').classList.toggle('hidden', aMcqs.length === 0);
       document.getElementById('examCqCard').classList.toggle('hidden', aCqs.length === 0);
+
+      document.getElementById('studentMcqSectionTitle').textContent =
+        `ক-বিভাগ: বহুনির্বাচনি প্রশ্ন (${aMcqs.length} × ${state.mcqMark} = ${aMcqs.length * state.mcqMark} নম্বর)`;
+      document.getElementById('studentCqSectionTitle').textContent =
+        `খ-বিভাগ: সৃজনশীল প্রশ্ন (${aCqs.length} × ${state.cqMark} = ${aCqs.length * state.cqMark} নম্বর)`;
 
       const mcqBox = document.getElementById('examMcqList');
       mcqBox.innerHTML = '';
@@ -833,24 +1203,26 @@
       clearInterval(state.timerInterval);
 
       const aMcqs = getActiveMcqs();
-      let score = 0;
-      aMcqs.forEach(q => { if (state.answers[q.id] === q.answer) score += 1; });
+      let correctCount = 0;
+      aMcqs.forEach(q => { if (state.answers[q.id] === q.answer) correctCount += 1; });
+      const obtainedMcqMarks = correctCount * state.mcqMark;
+      const totalMcqMarks = aMcqs.length * state.mcqMark;
       const imagesArray = Object.values(state.cqImages);
 
       const record = {
         timestamp: new Date().toLocaleString('bn-BD'),
-        examTitle: state.examTitle,
+        examTitle: `${state.examCode} — ${state.examTitle}`,
         studentName: state.studentName || 'নামহীন শিক্ষার্থী',
         roll: state.studentRoll || '-',
-        score,
-        totalMcq: aMcqs.length,
+        score: obtainedMcqMarks,
+        totalMcq: totalMcqMarks,
         cqImages: imagesArray
       };
 
       document.getElementById('studentExamArea').classList.add('hidden');
       document.getElementById('studentResultArea').classList.remove('hidden');
       document.getElementById('resultSummary').innerHTML =
-        `শিক্ষার্থী: <strong>${record.studentName}</strong> | MCQ স্কোর: <strong>${score} / ${aMcqs.length}</strong> | খাতার ছবি: <strong>${imagesArray.length}টি</strong>`;
+        `শিক্ষার্থী: <strong>${record.studentName}</strong> (${state.examCode}) | MCQ নম্বর: <strong>${obtainedMcqMarks} / ${totalMcqMarks}</strong> (${correctCount}/${aMcqs.length} সঠিক) | খাতার ছবি: <strong>${imagesArray.length}টি</strong>`;
 
       document.getElementById('resultReviewList').innerHTML = aMcqs.map((q, i) => {
         const ok = state.answers[q.id] === q.answer;
@@ -880,16 +1252,19 @@
       }
     }
 
-    // ইভেন্টসমূহ
-    document.getElementById('btnShowTeacher').addEventListener('click', () => {
-      document.getElementById('teacherSection').classList.remove('hidden');
-      document.getElementById('studentSection').classList.add('hidden');
-      renderTeacher();
+    // নেভিগেশন ও হ্যামবার্গার ইভেন্ট
+    document.getElementById('hamburgerToggle').addEventListener('click', () => {
+      document.getElementById('mobileNavDrawer').classList.toggle('open');
     });
 
-    document.getElementById('btnShowStudent').addEventListener('click', () => {
-      document.getElementById('teacherSection').classList.add('hidden');
-      document.getElementById('studentSection').classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.getAttribute('data-nav'));
+      });
+    });
+
+    document.getElementById('btnBackToDashboard').addEventListener('click', () => {
+      switchTab('teacher');
     });
 
     document.getElementById('btnUnlockTeacher').addEventListener('click', () => {
@@ -911,16 +1286,37 @@
 
     document.getElementById('examTitleInput').addEventListener('input', e => {
       state.examTitle = e.target.value || 'HSC পরীক্ষা';
+      persistSettings();
+      updateHeader();
+    });
+
+    document.getElementById('examCodeInput').addEventListener('input', e => {
+      state.examCode = e.target.value || 'Exam - 01';
+      persistSettings();
       updateHeader();
     });
 
     document.getElementById('durationInput').addEventListener('input', e => {
       state.durationMinutes = Math.max(1, Number(e.target.value) || 20);
+      persistSettings();
+      updateHeader();
+    });
+
+    document.getElementById('mcqMarkInput').addEventListener('input', e => {
+      state.mcqMark = Math.max(0.5, Number(e.target.value) || 1);
+      persistSettings();
+      updateHeader();
+    });
+
+    document.getElementById('cqMarkInput').addEventListener('input', e => {
+      state.cqMark = Math.max(1, Number(e.target.value) || 10);
+      persistSettings();
       updateHeader();
     });
 
     document.getElementById('pinSettingInput').addEventListener('input', e => {
       state.teacherPin = e.target.value.trim() || '1234';
+      persistSettings();
     });
 
     document.getElementById('categorySelect').addEventListener('change', e => {
@@ -980,52 +1376,45 @@
       renderTeacher();
     });
 
-    document.getElementById('btnGenerateLink').addEventListener('click', () => {
-      const base = `${window.location.origin}${window.location.pathname}`;
-      const query = new URLSearchParams();
-      query.set('view', 'student');
-      query.set('d', String(state.durationMinutes));
-      query.set('t', state.examTitle);
-      if (state.selectedMcqIds.size > 0) query.set('m', [...state.selectedMcqIds].join(','));
-      if (state.selectedCqIds.size > 0) query.set('c', [...state.selectedCqIds].join(','));
+    // পরীক্ষা সেভ ও শর্ট লিংক তৈরি
+    document.getElementById('btnSaveAndGenerateLink').addEventListener('click', () => {
+      const mcqIds = [...state.selectedMcqIds];
+      const cqIds = [...state.selectedCqIds];
+      if (mcqIds.length === 0 && cqIds.length === 0) {
+        alert('অন্তত ১টি MCQ অথবা ১টি CQ প্রশ্ন নির্বাচন করুন।');
+        return;
+      }
 
-      state.shareLink = `${base}?${query.toString()}`;
+      const examRecord = {
+        id: 'exam-' + Date.now(),
+        createdAt: new Date().toLocaleString('bn-BD'),
+        examTitle: state.examTitle,
+        examCode: state.examCode,
+        durationMinutes: state.durationMinutes,
+        mcqMark: state.mcqMark,
+        cqMark: state.cqMark,
+        mcqIds,
+        cqIds
+      };
+
+      state.savedExams.unshift(examRecord);
+      persistArchive();
+      updateHeader();
+
+      state.shareLink = buildStudentShareUrl(examRecord);
       const box = document.getElementById('shareLinkBox');
       box.textContent = state.shareLink;
       box.classList.remove('hidden');
     });
 
-    document.getElementById('btnCopyLink').addEventListener('click', async () => {
-      const btn = document.getElementById('btnCopyLink');
+    document.getElementById('btnCopyLink').addEventListener('click', e => {
       const box = document.getElementById('shareLinkBox');
       const text = state.shareLink || (box ? box.textContent.trim() : '');
       if (!text) {
-        alert('আগে "Short Student Link তৈরি করো" বাটনে ক্লিক করুন।');
+        alert('আগে "পরীক্ষা সেভ ও Short Link তৈরি করো" বাটনে ক্লিক করুন।');
         return;
       }
-      let ok = false;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-          ok = true;
-        }
-      } catch (e) {}
-
-      if (!ok) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-
-      if (ok) {
-        btn.textContent = 'কপি হয়েছে!';
-        setTimeout(() => { btn.textContent = 'লিংক কপি করো'; }, 1800);
-      }
+      copyTextToClipboard(text, e.target, 'লিংক কপি করো');
     });
 
     document.getElementById('btnStartExam').addEventListener('click', () => {
@@ -1074,7 +1463,7 @@
       }
       initFilters();
       updateHeader();
-      renderTeacher();
+      switchTab(state.isStudentLink ? 'student' : 'teacher');
       document.getElementById('appRoot').classList.remove('hidden');
     })();
   </script>
