@@ -42,17 +42,17 @@
     }
     h1 { margin: 0; font-size: 20px; }
     h2 { margin: 0 0 12px; font-size: 16px; }
+    h3 { margin: 14px 0 8px; font-size: 14px; color: #1e293b; }
     .muted { color: #64748b; font-size: 13px; }
     .layout-grid {
       display: grid;
-      grid-template-columns: 295px 1fr;
+      grid-template-columns: 280px 1fr;
       gap: 16px;
       align-items: start;
     }
     @media (max-width: 820px) {
       .layout-grid { grid-template-columns: 1fr; }
     }
-    .sidebar { position: sticky; top: 14px; }
     .btn {
       border: none;
       border-radius: 9px;
@@ -66,13 +66,15 @@
     .btn-green { background: #059669; color: #fff; }
     .btn-green:hover { background: #047857; }
     .btn-gray { background: #e2e8f0; color: #1e293b; }
+    .btn-red-soft { background: #fee2e2; color: #b91c1c; }
+    .btn-red-soft:hover { background: #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     label.field-label {
       display: block;
       font-size: 12px;
       font-weight: 600;
       margin-bottom: 4px;
-      margin-top: 8px;
+      margin-top: 10px;
       color: #334155;
     }
     label.field-label:first-child { margin-top: 0; }
@@ -83,27 +85,6 @@
       padding: 8px 10px;
       font-size: 13px;
       background: #fff;
-    }
-    .chapter-btn {
-      width: 100%;
-      text-align: left;
-      padding: 9px 12px;
-      border-radius: 9px;
-      border: 1px solid #e2e8f0;
-      background: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .chapter-btn.active {
-      border-color: #2563eb;
-      background: #eff6ff;
-      color: #1d4ed8;
     }
     .q-item {
       border: 1px solid #e2e8f0;
@@ -117,6 +98,17 @@
     }
     .q-item.selected { border-color: #93c5fd; background: #f8fbff; }
     .q-item.unselected { opacity: 0.65; }
+    .review-row {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
     .short-link-box {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
@@ -207,27 +199,43 @@
 
       <div id="teacherDashboard" class="hidden">
         <div class="layout-grid">
-          <!-- বাম পাশ: ৪-স্তরের ফিল্টার -->
-          <aside class="card sidebar">
-            <h2>বিষয় ও অধ্যায় নির্বাচন</h2>
+          <!-- বাম পাশ: ড্রপডাউন ফিল্টার (স্বাভাবিক ফ্লোতে, নিচে স্ক্রল হয়ে যাবে না) -->
+          <aside class="card">
+            <h2>বিষয় ও অধ্যায় (Dropdown)</h2>
 
-            <label class="field-label">১. ক্যাটাগরি (Category)</label>
+            <label class="field-label">১. ক্যাটাগরি</label>
             <select id="categorySelect"></select>
 
-            <label class="field-label">২. বিষয় (Subject)</label>
+            <label class="field-label">২. বিষয়</label>
             <select id="subjectSelect"></select>
 
-            <label class="field-label">৩. অংশ / পত্র (Section)</label>
+            <label class="field-label">৩. অংশ / পত্র</label>
             <select id="paperSelect"></select>
 
-            <label class="field-label">৪. অধ্যায়সমূহ (Chapters)</label>
-            <div id="chapterListBox"></div>
+            <label class="field-label">৪. অধ্যায়</label>
+            <select id="chapterSelect"></select>
           </aside>
 
-          <!-- ডান পাশ: পরীক্ষা সেটআপ ও প্রশ্ন সিলেকশন -->
+          <!-- ডান পাশ: সিলেক্টেড প্রশ্ন রিভিউ, লিংক তৈরি ও প্রশ্ন নির্বাচন -->
           <div>
+            <!-- সিলেক্ট করা প্রশ্ন রিভিউ ও বাদ দেওয়ার প্যানেল -->
+            <div class="card" id="selectedReviewCard">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h2 style="margin:0;" id="reviewPanelTitle">নির্বাচিত প্রশ্ন রিভিউ (MCQ: 0 | CQ: 0)</h2>
+                <button class="btn btn-red-soft btn-sm" id="btnClearAllSelected">সব সিলেকশন মুছুন</button>
+              </div>
+              <p class="muted" style="margin:4px 0 10px;">একাধিক অধ্যায় থেকে প্রশ্ন বেছে নেওয়ার পর এখানে চূড়ান্ত তালিকা দেখে অপ্রয়োজনীয় প্রশ্ন বাদ দিতে পারবেন।</p>
+
+              <h3>নির্বাচিত MCQসমূহ</h3>
+              <div id="selectedMcqReviewList"></div>
+
+              <h3>নির্বাচিত সৃজনশীল (CQ)সমূহ</h3>
+              <div id="selectedCqReviewList"></div>
+            </div>
+
+            <!-- পরীক্ষা সেটআপ ও শর্ট লিংক -->
             <div class="card">
-              <h2>পরীক্ষা সেটআপ ও Short Share Link</h2>
+              <h2>পরীক্ষা সেটআপ ও Short Student Link</h2>
               <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
                 <div>
                   <label class="field-label">পরীক্ষার শিরোনাম</label>
@@ -251,6 +259,7 @@
               <div class="short-link-box hidden" id="shareLinkBox"></div>
             </div>
 
+            <!-- বর্তমান অধ্যায়ের MCQ ব্যাংক -->
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <h2 style="margin:0;" id="mcqHeading">MCQ প্রশ্ন তালিকা</h2>
@@ -262,6 +271,7 @@
               <div id="teacherMcqList"></div>
             </div>
 
+            <!-- বর্তমান অধ্যায়ের CQ ব্যাংক -->
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <h2 style="margin:0;" id="cqHeading">সৃজনশীল (CQ) প্রশ্ন তালিকা</h2>
@@ -520,10 +530,10 @@
       state.selectedChapter = 'ALL';
 
       if (!paramMcqIds && state.selectedMcqIds.size === 0) {
-        BANK.mcqs.slice(0, 10).forEach(q => state.selectedMcqIds.add(q.id));
+        BANK.mcqs.slice(0, 5).forEach(q => state.selectedMcqIds.add(q.id));
       }
       if (!paramCqIds && state.selectedCqIds.size === 0) {
-        BANK.cqs.slice(0, 2).forEach(q => state.selectedCqIds.add(q.id));
+        BANK.cqs.slice(0, 1).forEach(q => state.selectedCqIds.add(q.id));
       }
     }
 
@@ -554,7 +564,7 @@
       }
     }
 
-    function renderSidebar() {
+    function renderSidebarDropdowns() {
       const all = getAllItems();
 
       const categories = [...new Set(all.map(i => i.category))];
@@ -584,36 +594,72 @@
         i.paper === state.selectedPaper
       ).map(i => i.chapter))];
 
-      const chapBox = document.getElementById('chapterListBox');
-      chapBox.innerHTML = '';
+      const chapSel = document.getElementById('chapterSelect');
+      chapSel.innerHTML = `<option value="ALL" ${state.selectedChapter === 'ALL' ? 'selected' : ''}>সব অধ্যায় (${chapters.length}টি)</option>` +
+        chapters.map(ch => {
+          const count = all.filter(i =>
+            i.category === state.selectedCategory &&
+            i.subject === state.selectedSubject &&
+            i.paper === state.selectedPaper &&
+            i.chapter === ch
+          ).length;
+          return `<option value="${ch}" ${state.selectedChapter === ch ? 'selected' : ''}>${ch} (${count}টি)</option>`;
+        }).join('');
+    }
 
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.className = `chapter-btn ${state.selectedChapter === 'ALL' ? 'active' : ''}`;
-      allBtn.innerHTML = `<span>সব অধ্যায়</span><span class="muted">${chapters.length}টি</span>`;
-      allBtn.addEventListener('click', () => {
-        state.selectedChapter = 'ALL';
-        renderTeacher();
-      });
-      chapBox.appendChild(allBtn);
+    function renderSelectedReviewPanel() {
+      const aMcqs = getActiveMcqs();
+      const aCqs = getActiveCqs();
+      document.getElementById('reviewPanelTitle').textContent =
+        `নির্বাচিত প্রশ্ন রিভিউ (MCQ: ${aMcqs.length}টি | CQ: ${aCqs.length}টি)`;
 
-      chapters.forEach(ch => {
-        const count = all.filter(i =>
-          i.category === state.selectedCategory &&
-          i.subject === state.selectedSubject &&
-          i.paper === state.selectedPaper &&
-          i.chapter === ch
-        ).length;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `chapter-btn ${state.selectedChapter === ch ? 'active' : ''}`;
-        btn.innerHTML = `<span>${ch}</span><span class="muted">${count}টি</span>`;
-        btn.addEventListener('click', () => {
-          state.selectedChapter = ch;
-          renderTeacher();
+      const mcqReviewEl = document.getElementById('selectedMcqReviewList');
+      if (!aMcqs.length) {
+        mcqReviewEl.innerHTML = '<div class="muted">কোনো MCQ নির্বাচিত হয়নি।</div>';
+      } else {
+        mcqReviewEl.innerHTML = '';
+        aMcqs.forEach((q, i) => {
+          const row = document.createElement('div');
+          row.className = 'review-row';
+          row.innerHTML = `
+            <div>
+              <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${q.paper} • ${q.chapter}]</div>
+              <div style="font-size:13px; font-weight:600;">${i + 1}. ${q.question}</div>
+            </div>
+            <button type="button" class="btn btn-red-soft btn-sm">বাদ দিন</button>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            state.selectedMcqIds.delete(q.id);
+            updateHeader();
+            renderTeacher();
+          });
+          mcqReviewEl.appendChild(row);
         });
-        chapBox.appendChild(btn);
-      });
+      }
+
+      const cqReviewEl = document.getElementById('selectedCqReviewList');
+      if (!aCqs.length) {
+        cqReviewEl.innerHTML = '<div class="muted">কোনো CQ নির্বাচিত হয়নি।</div>';
+      } else {
+        cqReviewEl.innerHTML = '';
+        aCqs.forEach((cq, i) => {
+          const row = document.createElement('div');
+          row.className = 'review-row';
+          row.innerHTML = `
+            <div>
+              <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${cq.paper} • ${cq.chapter}] ${cq.title}</div>
+              <div style="font-size:13px;">${i + 1}. ${cq.passage}</div>
+            </div>
+            <button type="button" class="btn btn-red-soft btn-sm">বাদ দিন</button>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            state.selectedCqIds.delete(cq.id);
+            updateHeader();
+            renderTeacher();
+          });
+          cqReviewEl.appendChild(row);
+        });
+      }
     }
 
     function getFilteredMcqs() {
@@ -640,13 +686,13 @@
       document.getElementById('teacherDashboard').classList.toggle('hidden', !state.unlocked);
       if (!state.unlocked) return;
 
-      renderSidebar();
+      renderSidebarDropdowns();
+      renderSelectedReviewPanel();
 
       const scopeLabel = `${state.selectedCategory} > ${state.selectedSubject} > ${state.selectedPaper} (${state.selectedChapter === 'ALL' ? 'সব অধ্যায়' : state.selectedChapter})`;
 
       const filteredMcqs = getFilteredMcqs();
-      document.getElementById('mcqHeading').textContent =
-        `MCQ — ${scopeLabel} | মোট নির্বাচিত: ${getActiveMcqs().length}টি`;
+      document.getElementById('mcqHeading').textContent = `MCQ ব্যাংক — ${scopeLabel}`;
 
       const mcqList = document.getElementById('teacherMcqList');
       mcqList.innerHTML = '';
@@ -658,7 +704,7 @@
         div.innerHTML = `
           <input type="checkbox" ${checked ? 'checked' : ''} style="margin-top:3px;" />
           <div>
-            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${q.chapter}] • ${q.id}</div>
+            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${q.chapter}]</div>
             <div style="font-weight:600; font-size:14px; margin:2px 0;">${idx + 1}. ${q.question}</div>
             <div class="muted" style="font-size:12px;">${q.options.map((o, i) => `${BANGLA_LABELS[i]}) ${o}${i === q.answer ? ' ✓' : ''}`).join('  |  ')}</div>
           </div>
@@ -673,8 +719,7 @@
       });
 
       const filteredCqs = getFilteredCqs();
-      document.getElementById('cqHeading').textContent =
-        `সৃজনশীল CQ — ${scopeLabel} | মোট নির্বাচিত: ${getActiveCqs().length}টি`;
+      document.getElementById('cqHeading').textContent = `সৃজনশীল CQ ব্যাংক — ${scopeLabel}`;
 
       const cqList = document.getElementById('teacherCqList');
       cqList.innerHTML = '';
@@ -686,7 +731,7 @@
         div.innerHTML = `
           <input type="checkbox" ${checked ? 'checked' : ''} style="margin-top:3px;" />
           <div>
-            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${cq.chapter}] ${cq.title} • ${cq.id}</div>
+            <div style="font-size:11px; font-weight:700; color:#1d4ed8;">[${cq.chapter}] ${cq.title}</div>
             <div style="font-size:13px; margin-top:3px;">${cq.passage}</div>
           </div>
         `;
@@ -896,6 +941,18 @@
     document.getElementById('paperSelect').addEventListener('change', e => {
       state.selectedPaper = e.target.value;
       state.selectedChapter = 'ALL';
+      renderTeacher();
+    });
+
+    document.getElementById('chapterSelect').addEventListener('change', e => {
+      state.selectedChapter = e.target.value;
+      renderTeacher();
+    });
+
+    document.getElementById('btnClearAllSelected').addEventListener('click', () => {
+      state.selectedMcqIds.clear();
+      state.selectedCqIds.clear();
+      updateHeader();
       renderTeacher();
     });
 
