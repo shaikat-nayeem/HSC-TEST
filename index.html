@@ -31,7 +31,7 @@
     .muted { color: #64748b; font-size: 13px; }
     .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; }
     .badge-green { background: #dcfce7; color: #166534; } .badge-amber { background: #fef3c7; color: #92400e; } .badge-slate { background: #e2e8f0; color: #334155; }
-    .btn { border: none; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn { border: none; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-blue { background: #2563eb; color: #fff; } .btn-green { background: #059669; color: #fff; }
     .btn-gray { background: #e2e8f0; color: #1e293b; } .btn-dark { background: #0f172a; color: #fff; }
     .btn-red-soft { background: #fee2e2; color: #b91c1c; } .btn-sm { padding: 5px 10px; font-size: 12px; }
@@ -56,7 +56,12 @@
     th { background: #f8fafc; font-weight: 700; }
     .flashcard-box { border: 1px solid #bfdbfe; background: #f8fbff; border-radius: 14px; padding: 20px; min-height: 150px; }
     .hidden { display: none !important; }
-    img.preview-img { max-height: 190px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 8px; }
+    .img-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .img-thumb-card { position: relative; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px; background: #fff; }
+    .img-thumb-card img { height: 120px; width: auto; border-radius: 6px; display: block; }
+    .img-remove-btn { position: absolute; top: -6px; right: -6px; background: #dc2626; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; font-weight: bold; }
+    .eval-q-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 13px; }
+    .score-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #e0e7ff; color: #1e3a8a; font-weight: 700; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -90,7 +95,7 @@
   <div id="appRoot" class="container hidden">
     <section id="loginHomeSection">
       <div class="card" style="text-align:center;">
-        <span class="badge">Smart Exam • Cloud Synced • Live Event</span>
+        <span class="badge">Smart Exam • Cloud Synced • HSC 1st & 2nd Paper</span>
         <h1 style="margin-top:8px;">স্বাগতম! আপনার প্যানেল বেছে নিন</h1>
         <p class="muted" id="cloudSyncIndicator">ক্লাউড সিঙ্ক স্ট্যাটাস যাচাই হচ্ছে...</p>
       </div>
@@ -135,46 +140,46 @@
       <div id="createExamBuilder" class="hidden">
         <div class="layout-grid">
           <aside class="card">
-            <h2>বিষয় ও অধ্যায় নির্বাচন</h2>
+            <h2>বিষয় ও টপিক নির্বাচন</h2>
             <label class="field-label">১. ক্যাটাগরি</label>
             <select id="categorySelect"></select>
-            <label class="field-label">২. বিষয়</label>
+            <label class="field-label">২. বিষয় (১ম পত্র / ২য় পত্র)</label>
             <select id="subjectSelect"></select>
-            <label class="field-label">৩. অংশ / পত্র</label>
+            <label class="field-label">৩. অংশ / টপিক ক্যাটাগরি</label>
             <select id="paperSelect"></select>
-            <label class="field-label">৪. অধ্যায়</label>
+            <label class="field-label">৪. অধ্যায় / উপ-টপিক</label>
             <select id="chapterSelect"></select>
 
             <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
-            <h3>অধ্যায়ভিত্তিক Random যোগ করুন</h3>
-            <p class="muted" style="font-size:12px;">ওপরে নির্বাচিত অধ্যায় থেকে র‍্যান্ডম প্রশ্ন বর্তমান তালিকার সাথে যুক্ত হবে (আগের বাছাই মুছবে না)।</p>
-            <label class="field-label">এই অধ্যায় থেকে র‍্যান্ডম MCQ</label>
-            <input type="number" min="0" id="randomMcqCount" value="10" />
-            <label class="field-label">এই অধ্যায় থেকে র‍্যান্ডম CQ</label>
+            <h3>টপিকভিত্তিক Random যোগ করুন</h3>
+            <p class="muted" style="font-size:12px;">ওপরে নির্বাচিত টপিক/অধ্যায় থেকে র‍্যান্ডম প্রশ্ন বর্তমান তালিকার সাথে যুক্ত হবে।</p>
+            <label class="field-label">এই টপিক থেকে র‍্যান্ডম MCQ</label>
+            <input type="number" min="0" id="randomMcqCount" value="5" />
+            <label class="field-label">এই টপিক থেকে র‍্যান্ডম লিখিত/CQ</label>
             <input type="number" min="0" id="randomCqCount" value="1" />
-            <button type="button" class="btn btn-green" style="width:100%; margin-top:10px;" id="btnAddRandomFromChapter">+ এই অধ্যায় থেকে Random যোগ করো</button>
+            <button type="button" class="btn btn-green" style="width:100%; margin-top:10px;" id="btnAddRandomFromChapter">+ এই টপিক থেকে Random যোগ করো</button>
           </aside>
 
           <div>
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <h2 style="margin:0;" id="reviewPanelTitle">নির্বাচিত প্রশ্ন রিভিউ (MCQ: 0 | CQ: 0)</h2>
+                <h2 style="margin:0;" id="reviewPanelTitle">নির্বাচিত প্রশ্ন রিভিউ (MCQ: 0 | লিখিত/CQ: 0)</h2>
                 <button type="button" class="btn btn-red-soft btn-sm" id="btnClearAllSelected">সব সিলেকশন মুছুন</button>
               </div>
               <h3>নির্বাচিত MCQসমূহ</h3>
               <div id="selectedMcqReviewList"></div>
-              <h3>নির্বাচিত সৃজনশীল (CQ)সমূহ</h3>
+              <h3>নির্বাচিত লিখিত / সৃজনশীল (CQ)সমূহ</h3>
               <div id="selectedCqReviewList"></div>
             </div>
 
             <div class="card">
               <h2>পরীক্ষার বিবরণ ও নম্বর সেটআপ</h2>
               <div class="grid-3">
-                <div><label class="field-label">পরীক্ষার নাম (Title)</label><input type="text" id="examTitleInput" value="HSC বাংলা ১ম পত্র — মূল্যায়ন" /></div>
+                <div><label class="field-label">পরীক্ষার নাম (Title)</label><input type="text" id="examTitleInput" value="HSC বাংলা — মূল্যায়ন" /></div>
                 <div><label class="field-label">পরীক্ষা নম্বর / কোড</label><input type="text" id="examCodeInput" value="Exam - 01" /></div>
                 <div><label class="field-label">সময়সীমা (মিনিট)</label><input type="number" min="1" id="durationInput" value="25" /></div>
                 <div><label class="field-label">প্রতি MCQ নম্বর</label><input type="number" min="0.5" step="0.5" id="mcqMarkInput" value="1" /></div>
-                <div><label class="field-label">প্রতি CQ নম্বর</label><input type="number" min="1" step="1" id="cqMarkInput" value="10" /></div>
+                <div><label class="field-label">প্রতি লিখিত/CQ নম্বর</label><input type="number" min="1" step="1" id="cqMarkInput" value="10" /></div>
                 <div><label class="field-label">Live Event শুরু (ঐচ্ছিক)</label><input type="datetime-local" id="liveStartInput" /></div>
                 <div><label class="field-label">Live ইভেন্ট উইন্ডো (ঘণ্টা)</label><input type="number" min="1" id="liveHoursInput" value="24" /></div>
                 <div><label class="field-label">শিক্ষক PIN</label><input type="text" id="pinSettingInput" value="1234" /></div>
@@ -185,7 +190,7 @@
               </div>
             </div>
 
-            <div class="card">
+            <div class="card" id="teacherMcqBankCard">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <h2 style="margin:0;" id="mcqHeading">MCQ ব্যাংক</h2>
                 <div style="display:flex; gap:6px;">
@@ -198,7 +203,7 @@
 
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <h2 style="margin:0;" id="cqHeading">CQ ব্যাংক</h2>
+                <h2 style="margin:0;" id="cqHeading">লিখিত / সৃজনশীল (CQ) ব্যাংক</h2>
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn btn-gray btn-sm" id="btnSelectAllCq">সব টিক</button>
                   <button type="button" class="btn btn-gray btn-sm" id="btnClearAllCq">সব বাদ</button>
@@ -258,7 +263,7 @@
           <span id="runnerTimerText" style="color:#b91c1c;">বাকি সময়: 25:00</span>
         </div>
         <div class="card" id="runnerMcqCard"><h2 id="runnerMcqTitle">ক-বিভাগ: MCQ</h2><div id="runnerMcqList"></div></div>
-        <div class="card" id="runnerCqCard"><h2 id="runnerCqTitle">খ-বিভাগ: CQ (খাতায় লিখে ছবি আপলোড করো)</h2><div id="runnerCqList"></div></div>
+        <div class="card" id="runnerCqCard"><h2 id="runnerCqTitle">খ-বিভাগ: লিখিত / সৃজনশীল (খাতায় লিখে যত খুশি ছবি আপলোড করো)</h2><div id="runnerCqList"></div></div>
         <button type="button" class="btn btn-blue" style="width:100%; padding:13px; font-size:15px;" id="btnSubmitStudentExam">পরীক্ষা জমা দাও</button>
       </div>
 
@@ -267,7 +272,7 @@
           <h2>পরীক্ষা জমা হয়েছে</h2>
           <p id="studentResultHeadline" style="margin:8px 0;"></p>
           <div class="notice-amber" id="cqEvaluationNotice">
-            <strong>লিখিত খাতা (CQ) বিজ্ঞপ্তি:</strong> আপনার লিখিত খাতা জমা হয়েছে। সাধারণত <strong>২৪–৪৮ ঘণ্টার মধ্যে</strong> খাতা মূল্যায়ন করে CQ নম্বর ও চূড়ান্ত ফলাফল প্রকাশ করা হবে।
+            <strong>লিখিত খাতা (CQ) বিজ্ঞপ্তি:</strong> আপনার লিখিত খাতা জমা হয়েছে। সাধারণত <strong>২৪–৪৮ ঘণ্টার মধ্যে</strong> খাতা মূল্যায়ন করে লিখিত নম্বর ও চূড়ান্ত ফলাফল প্রকাশ করা হবে।
           </div>
           <div id="studentWebhookMsg" class="muted" style="margin-top:8px;"></div>
           <button type="button" class="btn btn-dark" style="margin-top:12px;" id="btnBackToStudentHome">আমার ড্যাশবোর্ডে ফিরুন</button>
@@ -276,7 +281,7 @@
       </div>
 
       <div class="card">
-        <h2>আমার পরীক্ষার ইতিহাস ও নম্বর</h2>
+        <h2>আমার পরীক্ষার ইতিহাস ও প্রাপ্ত নম্বর</h2>
         <div id="studentMyResultsTable"></div>
       </div>
     </section>
@@ -302,7 +307,7 @@
   </div>
 
   <script>
-    const DB_KEY = 'smart_platform_cloud_cache_v1';
+    const DB_KEY = 'smart_platform_cloud_cache_v2';
     const SESSION_KEY = 'smart_platform_active_session_v1';
     const BANGLA_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
     const MANIFEST = window.EXAM_MANIFEST || { webhookUrl: '', files: [] };
@@ -311,11 +316,8 @@
     const BANK = { mcqs: [], cqs: [] };
 
     function loadLocalCache() {
-      try {
-        return JSON.parse(localStorage.getItem(DB_KEY) || 'null') || { teacherPin: '1234', exams: [], submissions: [] };
-      } catch (e) {
-        return { teacherPin: '1234', exams: [], submissions: [] };
-      }
+      try { return JSON.parse(localStorage.getItem(DB_KEY) || 'null') || { teacherPin: '1234', exams: [], submissions: [] }; }
+      catch (e) { return { teacherPin: '1234', exams: [], submissions: [] }; }
     }
 
     const db = loadLocalCache();
@@ -325,24 +327,20 @@
 
     function saveLocalCache() {
       try {
-        localStorage.setItem(DB_KEY, JSON.stringify({ teacherPin: db.teacherPin, exams: db.exams, submissions: db.submissions }));
+        const lightSubs = db.submissions.map(s => ({
+          ...s,
+          cqImages: (s.cqImages || []).map(img => ({ name: img.name || '', cqTitle: img.cqTitle || '', driveUrl: img.driveUrl || '', dataUrl: '' }))
+        }));
+        localStorage.setItem(DB_KEY, JSON.stringify({ teacherPin: db.teacherPin, exams: db.exams, submissions: lightSubs }));
       } catch (e) {}
     }
 
     function saveSession(role, studentUser, activeView) {
-      try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ role, studentUser, activeView }));
-      } catch (e) {}
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ role, studentUser, activeView })); } catch (e) {}
     }
-
     function loadSession() {
-      try {
-        return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-      } catch (e) {
-        return null;
-      }
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
     }
-
     function clearSession() {
       try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     }
@@ -371,12 +369,7 @@
       saveLocalCache();
       if (!WEBHOOK_URL) return;
       try {
-        await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'save_exams', exams: db.exams })
-        });
+        await fetch(WEBHOOK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save_exams', exams: db.exams }) });
       } catch (e) {}
     }
 
@@ -384,12 +377,11 @@
       saveLocalCache();
       if (!WEBHOOK_URL) return;
       try {
-        await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'save_submissions', submissions: db.submissions })
-        });
+        const cleanSubs = db.submissions.map(s => ({
+          ...s,
+          cqImages: (s.cqImages || []).map(img => ({ name: img.name || '', cqTitle: img.cqTitle || '', driveUrl: img.driveUrl || '' }))
+        }));
+        await fetch(WEBHOOK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save_submissions', submissions: cleanSubs }) });
       } catch (e) {}
     }
 
@@ -405,11 +397,12 @@
       selectedMcqIds: new Set(),
       selectedCqIds: new Set(),
       expandedExamId: null,
+      expandedSubId: null,
       activeExam: null,
       timerInterval: null,
       timeLeft: 25 * 60,
       answers: {},
-      cqImages: {},
+      cqImages: {}, // cqId -> Array of { name, cqTitle, dataUrl }
       submittedExam: false,
       flashIndex: 0,
       flashFlipped: false
@@ -430,6 +423,7 @@
       return [];
     }
 
+    // ১ম পত্র বা সাধারণ প্রশ্নব্যাংক লোডার
     function ingestBankObject(obj, fallbackCategory, fallbackSubject) {
       if (!obj || typeof obj !== 'object') return;
       const category = obj.category || fallbackCategory || 'HSC';
@@ -445,7 +439,7 @@
         list.forEach((chap, cIdx) => {
           const paper = chap.category || defaultPaper;
           const chapter = chap.chapter_title || chap.chapter || `অধ্যায় ${cIdx + 1}`;
-          const prefix = `${paper}-${cIdx + 1}`;
+          const prefix = `b1-${paper}-${cIdx + 1}`;
           (chap.mcqs || []).forEach((m, mIdx) => {
             const options = (m.options || []).map(cleanOptionText);
             BANK.mcqs.push({
@@ -457,9 +451,62 @@
             BANK.cqs.push({
               id: `${prefix}-c${cq.id || (qIdx + 1)}`, category, subject, paper, chapter,
               title: cq.title || `সৃজনশীল প্রশ্ন - ${String(qIdx + 1).padStart(2, '0')}`,
-              passage: cq.passage || cq.stimulus || '', subQuestions: normalizeSubQuestions(cq)
+              passage: cq.passage || cq.stimulus || '',
+              subQuestions: normalizeSubQuestions(cq),
+              answerKey: cq.teacher_hints ? Object.entries(cq.teacher_hints).map(([k, v]) => `${k}: ${v}`).join(' | ') : ''
             });
           });
+        });
+      });
+    }
+
+    // ২য় পত্র (bangla2ndPaperQuestionBank) লোডার — টপিক ভিত্তিক
+    function ingestBangla2ndBank(b2) {
+      if (!b2 || typeof b2 !== 'object' || !b2.topics) return;
+      const category = b2.level || 'HSC';
+      const subject = b2.subject || 'বাংলা ২য় পত্র';
+
+      Object.values(b2.topics).forEach(topic => {
+        const paper = topic.title || topic.id || 'ব্যাকরণ';
+        const qs = Array.isArray(topic.questions) ? topic.questions : [];
+
+        qs.forEach((q, idx) => {
+          const chapter = q.board || 'বোর্ড প্রশ্ন';
+          const qId = `b2-${topic.id}-${q.id || (idx + 1)}`;
+
+          if (topic.id === 'uccaron') {
+            BANK.cqs.push({
+              id: qId, category, subject, paper, chapter,
+              title: `[${chapter}] শুদ্ধ উচ্চারণ নির্ণয়`,
+              passage: `প্রদত্ত শব্দ: "${q.word}" — এর প্রমিত বাংলা উচ্চারণ খাতায় লেখো।`,
+              subQuestions: [],
+              answerKey: `সঠিক উচ্চারণ: ${q.answer}`
+            });
+          } else if (topic.id === 'banan') {
+            BANK.cqs.push({
+              id: qId, category, subject, paper, chapter,
+              title: `[${chapter}] বানান শুদ্ধিকরণ`,
+              passage: `অশুদ্ধ বানান: "${q.incorrect}" — শুদ্ধ বানানটি খাতায় লেখো।`,
+              subQuestions: [],
+              answerKey: `শুদ্ধ বানান: ${q.answer}`
+            });
+          } else {
+            // ব্যাকরণিক শব্দশ্রেণি বা অনুচ্ছেদভিত্তিক প্রশ্ন
+            const subLines = Array.isArray(q.items)
+              ? q.items.map((it, i) => it.sentence ? `${i + 1}. ${it.sentence}` : `${i + 1}. চিহ্নিত শব্দ: [${it.target}]`)
+              : [];
+            const ansLines = Array.isArray(q.items)
+              ? q.items.map(it => `${it.target} → ${it.answer}`).join(' | ')
+              : (Array.isArray(q.answers) ? `উত্তর: ${q.answers.join(', ')}` : '');
+
+            BANK.cqs.push({
+              id: qId, category, subject, paper, chapter,
+              title: `[${chapter}] ${q.instruction || 'ব্যাকরণিক শব্দশ্রেণি নির্ণয়'}`,
+              passage: q.passage || q.instruction || '',
+              subQuestions: subLines,
+              answerKey: ansLines
+            });
+          }
         });
       });
     }
@@ -558,40 +605,44 @@
       const all = getAllItems();
       const cats = [...new Set(all.map(i => i.category))];
       document.getElementById('categorySelect').innerHTML = cats.map(c => `<option value="${c}" ${c === state.selectedCategory ? 'selected' : ''}>${c}</option>`).join('');
+
       const subs = [...new Set(all.filter(i => i.category === state.selectedCategory).map(i => i.subject))];
       if (!subs.includes(state.selectedSubject)) state.selectedSubject = subs[0] || '';
       document.getElementById('subjectSelect').innerHTML = subs.map(s => `<option value="${s}" ${s === state.selectedSubject ? 'selected' : ''}>${s}</option>`).join('');
+
       const papers = [...new Set(all.filter(i => i.category === state.selectedCategory && i.subject === state.selectedSubject).map(i => i.paper))];
       if (!papers.includes(state.selectedPaper)) state.selectedPaper = papers[0] || '';
       document.getElementById('paperSelect').innerHTML = papers.map(p => `<option value="${p}" ${p === state.selectedPaper ? 'selected' : ''}>${p}</option>`).join('');
+
       const chapters = [...new Set(all.filter(i => i.category === state.selectedCategory && i.subject === state.selectedSubject && i.paper === state.selectedPaper).map(i => i.chapter))];
-      document.getElementById('chapterSelect').innerHTML = `<option value="ALL" ${state.selectedChapter === 'ALL' ? 'selected' : ''}>সব অধ্যায় (${chapters.length}টি)</option>` + chapters.map(ch => `<option value="${ch}" ${ch === state.selectedChapter ? 'selected' : ''}>${ch}</option>`).join('');
+      document.getElementById('chapterSelect').innerHTML = `<option value="ALL" ${state.selectedChapter === 'ALL' ? 'selected' : ''}>সব অধ্যায় / বোর্ড (${chapters.length}টি)</option>` + chapters.map(ch => `<option value="${ch}" ${ch === state.selectedChapter ? 'selected' : ''}>${ch}</option>`).join('');
 
       const selMcqs = BANK.mcqs.filter(q => state.selectedMcqIds.has(q.id));
       const selCqs = BANK.cqs.filter(q => state.selectedCqIds.has(q.id));
-      document.getElementById('reviewPanelTitle').textContent = `নির্বাচিত প্রশ্ন রিভিউ (MCQ: ${selMcqs.length}টি | CQ: ${selCqs.length}টি)`;
+      document.getElementById('reviewPanelTitle').textContent = `নির্বাচিত প্রশ্ন রিভিউ (MCQ: ${selMcqs.length}টি | লিখিত/CQ: ${selCqs.length}টি)`;
 
       const mcqRev = document.getElementById('selectedMcqReviewList');
       mcqRev.innerHTML = selMcqs.length ? '' : '<div class="muted">কোনো MCQ নির্বাচিত হয়নি।</div>';
       selMcqs.forEach((q, idx) => {
         const row = document.createElement('div');
         row.className = 'review-row';
-        row.innerHTML = `<div><div style="font-size:11px; color:#1d4ed8; font-weight:700;">[${q.chapter}]</div><div style="font-size:13px; font-weight:600;">${idx + 1}. ${q.question}</div></div><button type="button" class="btn btn-red-soft btn-sm">বাদ দিন</button>`;
+        row.innerHTML = `<div><div style="font-size:11px; color:#1d4ed8; font-weight:700;">[${q.subject} • ${q.chapter}]</div><div style="font-size:13px; font-weight:600;">${idx + 1}. ${q.question}</div></div><button type="button" class="btn btn-red-soft btn-sm">বাদ দিন</button>`;
         row.querySelector('button').addEventListener('click', () => { state.selectedMcqIds.delete(q.id); renderTeacherBuilder(); });
         mcqRev.appendChild(row);
       });
 
       const cqRev = document.getElementById('selectedCqReviewList');
-      cqRev.innerHTML = selCqs.length ? '' : '<div class="muted">কোনো CQ নির্বাচিত হয়নি।</div>';
+      cqRev.innerHTML = selCqs.length ? '' : '<div class="muted">কোনো লিখিত/CQ প্রশ্ন নির্বাচিত হয়নি।</div>';
       selCqs.forEach((cq, idx) => {
         const row = document.createElement('div');
         row.className = 'review-row';
-        row.innerHTML = `<div><div style="font-size:11px; color:#1d4ed8; font-weight:700;">[${cq.chapter}] ${cq.title}</div><div style="font-size:13px;">${idx + 1}. ${cq.passage}</div></div><button type="button" class="btn btn-red-soft btn-sm">বাদ দিন</button>`;
+        row.innerHTML = `<div><div style="font-size:11px; color:#1d4ed8; font-weight:700;">[${cq.subject} • ${cq.paper}] ${cq.title}</div><div style="font-size:13px;">${idx + 1}. ${cq.passage}</div></div><button type="button" class="btn btn-red-soft btn-sm">বাদ দিন</button>`;
         row.querySelector('button').addEventListener('click', () => { state.selectedCqIds.delete(cq.id); renderTeacherBuilder(); });
         cqRev.appendChild(row);
       });
 
       const fMcqs = getFilteredMcqs();
+      document.getElementById('teacherMcqBankCard').classList.toggle('hidden', fMcqs.length === 0);
       document.getElementById('mcqHeading').textContent = `MCQ ব্যাংক (${fMcqs.length}টি)`;
       const mList = document.getElementById('teacherMcqList');
       mList.innerHTML = '';
@@ -608,14 +659,14 @@
       });
 
       const fCqs = getFilteredCqs();
-      document.getElementById('cqHeading').textContent = `CQ ব্যাংক (${fCqs.length}টি)`;
+      document.getElementById('cqHeading').textContent = `লিখিত / সৃজনশীল (CQ) ব্যাংক (${fCqs.length}টি)`;
       const cList = document.getElementById('teacherCqList');
       cList.innerHTML = '';
       fCqs.forEach(cq => {
         const chk = state.selectedCqIds.has(cq.id);
         const lbl = document.createElement('label');
         lbl.className = `q-item ${chk ? 'selected' : ''}`; lbl.style.cursor = 'pointer';
-        lbl.innerHTML = `<input type="checkbox" ${chk ? 'checked' : ''} style="margin-top:3px;" /><div><div style="font-size:11px; color:#1d4ed8; font-weight:700;">[${cq.chapter}] ${cq.title}</div><div style="font-size:13px;">${cq.passage}</div></div>`;
+        lbl.innerHTML = `<input type="checkbox" ${chk ? 'checked' : ''} style="margin-top:3px;" /><div><div style="font-size:11px; color:#1d4ed8; font-weight:700;">${cq.title}</div><div style="font-size:13px; font-weight:600;">${cq.passage}</div>${cq.answerKey ? `<div class="muted" style="font-size:12px; margin-top:3px; color:#047857;">${cq.answerKey}</div>` : ''}</div>`;
         lbl.querySelector('input').addEventListener('change', e => {
           if (e.target.checked) state.selectedCqIds.add(cq.id); else state.selectedCqIds.delete(cq.id);
           renderTeacherBuilder();
@@ -634,7 +685,9 @@
       db.exams.forEach(ex => {
         const isLive = Boolean(ex.isPublishedLive);
         const isExpanded = state.expandedExamId === ex.id;
-        const totalMarks = (ex.mcqIds.length * ex.mcqMark) + (ex.cqIds.length * ex.cqMark);
+        const mcqTotal = ex.mcqIds.length * ex.mcqMark;
+        const cqTotal = ex.cqIds.length * ex.cqMark;
+        const totalMarks = mcqTotal + cqTotal;
         const card = document.createElement('div');
         card.className = `card ${isLive ? 'exam-card-live' : 'exam-card-draft'}`;
         card.style.marginBottom = '12px';
@@ -644,7 +697,7 @@
               <span class="badge badge-amber">${ex.examCode}</span>
               <span class="badge ${isLive ? 'badge-green' : 'badge-slate'}" style="margin-left:6px;">${isLive ? '● LIVE (সব ডিভাইসে দৃশ্যমান)' : '○ Draft / Hidden'}</span>
               <h3 style="margin:6px 0 2px;">${ex.examTitle}</h3>
-              <div class="muted">MCQ: ${ex.mcqIds.length}×${ex.mcqMark} | CQ: ${ex.cqIds.length}×${ex.cqMark} | মোট: ${totalMarks} | সময়: ${ex.durationMinutes} মিনিট</div>
+              <div class="muted">MCQ: ${mcqTotal} নম্বর (${ex.mcqIds.length}টি) | লিখিত/CQ: ${cqTotal} নম্বর (${ex.cqIds.length}টি) | পূর্ণমান: <strong>${totalMarks}</strong> | সময়: ${ex.durationMinutes} মিনিট</div>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
               <button type="button" class="btn ${isLive ? 'btn-gray' : 'btn-green'} btn-sm btn-toggle-live">${isLive ? 'Live বন্ধ করুন (Off)' : 'Live করুন (Publish)'}</button>
@@ -682,12 +735,13 @@
           const pBox = card.querySelector('.exam-preview-box');
           const mList = ex.mcqIds.map(id => BANK.mcqs.find(q => q.id === id)).filter(Boolean);
           const cList = ex.cqIds.map(id => BANK.cqs.find(q => q.id === id)).filter(Boolean);
-          pBox.innerHTML = `<strong>নির্বাচিত MCQ (${mList.length}টি):</strong><ol style="margin:6px 0 10px; padding-left:20px;">${mList.map(q => `<li>[${q.chapter}] ${q.question}</li>`).join('')}</ol><strong>নির্বাচিত CQ (${cList.length}টি):</strong><ol style="margin:6px 0 0; padding-left:20px;">${cList.map(c => `<li>[${c.chapter}] ${c.passage}</li>`).join('')}</ol>`;
+          pBox.innerHTML = `<strong>নির্বাচিত MCQ (${mList.length}টি):</strong><ol style="margin:6px 0 10px; padding-left:20px;">${mList.map(q => `<li>[${q.chapter}] ${q.question}</li>`).join('')}</ol><strong>নির্বাচিত লিখিত/CQ (${cList.length}টি):</strong><ol style="margin:6px 0 0; padding-left:20px;">${cList.map(c => `<li><strong>${c.title}:</strong> ${c.passage}${c.subQuestions.length ? `<br/>${c.subQuestions.join('<br/>')}` : ''}</li>`).join('')}</ol>`;
         }
         box.appendChild(card);
       });
     }
 
+    // শিক্ষকের খাতা মূল্যায়ন প্যানেল — এখানেই সম্পূর্ণ উদ্দীপক, ক-খ-গ-ঘ ও উত্তর সংকেত দেখা যাবে
     function renderTeacherEvaluation() {
       const box = document.getElementById('teacherSubmissionsList');
       if (!db.submissions.length) {
@@ -699,7 +753,17 @@
         const card = document.createElement('div');
         card.className = 'card'; card.style.marginBottom = '12px';
         const cqScoreVal = sub.cqScore === null || sub.cqScore === undefined ? '' : sub.cqScore;
+        const mcqTotal = Number(sub.mcqTotal || 0);
+        const cqTotal = Number(sub.cqTotal || 0);
+        const grandMax = mcqTotal + cqTotal;
         const totalObtained = Number(sub.mcqScore || 0) + Number(sub.cqScore || 0);
+        const isQOpen = state.expandedSubId === sub.id;
+
+        const examObj = db.exams.find(e => e.id === sub.examId);
+        const cqQuestions = examObj
+          ? examObj.cqIds.map(id => BANK.cqs.find(c => c.id === id)).filter(Boolean)
+          : [];
+
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <div>
@@ -708,17 +772,49 @@
               <div class="muted">পরীক্ষা: ${sub.examTitle} | তারিখ: ${sub.submittedAt}</div>
             </div>
             <div style="text-align:right;">
-              <div>MCQ: <strong>${sub.mcqScore}/${sub.mcqTotal}</strong> | CQ: <strong>${sub.cqScore ?? 'অপেক্ষমাণ'}/${sub.cqTotal}</strong></div>
-              <div style="color:#1d4ed8; font-weight:700;">মোট প্রাপ্ত নম্বর: ${totalObtained}</div>
+              <div>
+                MCQ: <span class="score-pill">${sub.mcqScore}/${mcqTotal}</span> |
+                লিখিত/CQ: <span class="score-pill">${sub.cqScore !== null && sub.cqScore !== undefined ? `${sub.cqScore}/${cqTotal}` : `অপেক্ষমাণ (0/${cqTotal})`}</span>
+              </div>
+              <div style="color:#1d4ed8; font-weight:800; margin-top:4px; font-size:15px;">
+                সর্বমোট নম্বর: ${totalObtained}/${grandMax}
+              </div>
             </div>
           </div>
-          ${(sub.cqImages && sub.cqImages.length) ? `<div style="margin-top:8px;">${sub.cqImages.map((img, i) => img.driveUrl ? `<a href="${img.driveUrl}" target="_blank" style="margin-right:10px; font-size:13px; font-weight:600; color:#2563eb;">খাতার ছবি ${i + 1} (Google Drive)</a>` : (img.dataUrl ? `<img src="${img.dataUrl}" class="preview-img" />` : '')).join('')}</div>` : ''}
+
+          <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-gray btn-sm btn-toggle-eval-qs">
+              ${isQOpen ? '▲ প্রশ্ন ও উত্তর সংকেত লুকান' : '▼ সম্পূর্ণ প্রশ্ন, উদ্দীপক ও উত্তর দেখুন'}
+            </button>
+            ${(sub.cqImages && sub.cqImages.length) ? sub.cqImages.map((img, i) => img.driveUrl
+              ? `<a href="${img.driveUrl}" target="_blank" class="btn btn-blue btn-sm" style="text-decoration:none;">📄 খাতার পাতা ${i + 1} (Drive)</a>`
+              : (img.dataUrl ? `<a href="${img.dataUrl}" target="_blank" class="btn btn-blue btn-sm" style="text-decoration:none;">📄 খাতার পাতা ${i + 1}</a>` : '')
+            ).join('') : '<span class="muted">কোনো ছবি সংযুক্ত নেই</span>'}
+          </div>
+
+          <div class="eval-q-box ${isQOpen ? '' : 'hidden'}">
+            ${cqQuestions.length ? cqQuestions.map((cq, idx) => `
+              <div style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px dashed #cbd5e1;">
+                <div style="font-weight:700; color:#1d4ed8;">প্রশ্ন ${idx + 1}: ${cq.title}</div>
+                <div style="margin:4px 0;">${cq.passage}</div>
+                ${cq.subQuestions.length ? `<div style="font-weight:600; margin-top:4px;">${cq.subQuestions.map(sq => `<div>${sq}</div>`).join('')}</div>` : ''}
+                ${cq.answerKey ? `<div style="margin-top:6px; color:#047857; font-weight:600;">উত্তর সংকেত: ${cq.answerKey}</div>` : ''}
+              </div>
+            `).join('') : '<div class="muted">এই পরীক্ষার প্রশ্নব্যাংক আইডি পাওয়া যায়নি।</div>'}
+          </div>
+
           <div style="margin-top:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <label class="field-label" style="margin:0;">CQ নম্বর দিন (Max ${sub.cqTotal}):</label>
-            <input type="number" min="0" max="${sub.cqTotal}" step="0.5" value="${cqScoreVal}" class="cq-mark-input" style="width:120px;" />
+            <label class="field-label" style="margin:0;">লিখিত/CQ নম্বর দিন (পূর্ণমান ${cqTotal}):</label>
+            <input type="number" min="0" max="${cqTotal}" step="0.5" value="${cqScoreVal}" class="cq-mark-input" style="width:120px;" />
             <button type="button" class="btn btn-blue btn-sm btn-save-cq-mark">মার্কস সেভ ও প্রকাশ করো</button>
           </div>
         `;
+
+        card.querySelector('.btn-toggle-eval-qs').addEventListener('click', () => {
+          state.expandedSubId = isQOpen ? null : sub.id;
+          renderTeacherEvaluation();
+        });
+
         card.querySelector('.btn-save-cq-mark').addEventListener('click', async () => {
           const val = card.querySelector('.cq-mark-input').value.trim();
           sub.cqScore = val === '' ? null : Number(val);
@@ -742,7 +838,9 @@
         listBox.innerHTML = '';
         liveExams.forEach(ex => {
           const ev = getEventWindowStatus(ex);
-          const totalMarks = (ex.mcqIds.length * ex.mcqMark) + (ex.cqIds.length * ex.cqMark);
+          const mcqTotal = ex.mcqIds.length * ex.mcqMark;
+          const cqTotal = ex.cqIds.length * ex.cqMark;
+          const totalMarks = mcqTotal + cqTotal;
           const row = document.createElement('div');
           row.className = 'review-row';
           row.innerHTML = `
@@ -750,7 +848,7 @@
               <span class="badge badge-amber">${ex.examCode}</span>
               <span class="badge badge-green" style="margin-left:4px;">LIVE • ${ev.label}</span>
               <div style="font-weight:700; font-size:15px; margin-top:4px;">${ex.examTitle}</div>
-              <div class="muted">MCQ: ${ex.mcqIds.length}টি | CQ: ${ex.cqIds.length}টি | পূর্ণমান: ${totalMarks} | সময়: ${ex.durationMinutes} মিনিট</div>
+              <div class="muted">MCQ: ${mcqTotal} নম্বর | লিখিত/CQ: ${cqTotal} নম্বর | মোট পূর্ণমান: <strong>${totalMarks}</strong> | সময়: ${ex.durationMinutes} মিনিট</div>
             </div>
             <button type="button" class="btn btn-green btn-sm">পরীক্ষা শুরু করো</button>
           `;
@@ -764,7 +862,39 @@
       if (!mySubs.length) {
         tblBox.innerHTML = '<div class="muted">আপনি এখনো কোনো পরীক্ষা দেননি।</div>';
       } else {
-        tblBox.innerHTML = `<table><thead><tr><th>তারিখ</th><th>পরীক্ষা</th><th>MCQ</th><th>CQ</th><th>মোট</th></tr></thead><tbody>${mySubs.map(s => `<tr><td>${s.submittedAt}</td><td><strong>${s.examCode}</strong> — ${s.examTitle}</td><td>${s.mcqScore}/${s.mcqTotal}</td><td>${s.cqScore ?? '২৪–৪৮ ঘণ্টায় প্রকাশ হবে'}</td><td><strong>${Number(s.mcqScore || 0) + Number(s.cqScore || 0)}</strong></td></tr>`).join('')}</tbody></table>`;
+        tblBox.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>পরীক্ষা</th>
+                <th>MCQ নম্বর</th>
+                <th>লিখিত / CQ নম্বর</th>
+                <th>সর্বমোট প্রাপ্ত নম্বর</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mySubs.map(s => {
+                const mcqTot = Number(s.mcqTotal || 0);
+                const cqTot = Number(s.cqTotal || 0);
+                const grandMax = mcqTot + cqTot;
+                const grandObtained = Number(s.mcqScore || 0) + Number(s.cqScore || 0);
+                const cqDisplay = (s.cqScore === null || s.cqScore === undefined)
+                  ? `২৪–৪৮ ঘণ্টায় মূল্যায়ন হবে (0/${cqTot})`
+                  : `${s.cqScore}/${cqTot}`;
+                return `
+                  <tr>
+                    <td>${s.submittedAt}</td>
+                    <td><strong>${s.examCode}</strong> — ${s.examTitle}</td>
+                    <td><span class="score-pill">${s.mcqScore}/${mcqTot}</span></td>
+                    <td>${cqDisplay}</td>
+                    <td><span class="score-pill" style="background:#dcfce7; color:#166534;">${grandObtained}/${grandMax}</span></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
       }
     }
 
@@ -782,6 +912,17 @@
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    function addFilesToCqImages(cqId, cqTitle, fileList) {
+      if (!fileList || !fileList.length) return;
+      if (!Array.isArray(state.cqImages[cqId])) state.cqImages[cqId] = [];
+      Array.from(fileList).forEach(file => {
+        compressImageFile(file, dataUrl => {
+          state.cqImages[cqId].push({ name: file.name, cqTitle, dataUrl });
+          renderStudentRunnerQuestions();
+        });
+      });
     }
 
     function startExamForStudent(exam) {
@@ -817,14 +958,44 @@
       });
 
       const cBox = document.getElementById('runnerCqList'); cBox.innerHTML = '';
-      cqs.forEach(cq => {
+      cqs.forEach((cq, cIdx) => {
         const wrap = document.createElement('div'); wrap.className = 'q-item'; wrap.style.display = 'block';
-        const imgObj = state.cqImages[cq.id];
-        wrap.innerHTML = `<div style="font-size:12px; font-weight:700; color:#1d4ed8;">[${cq.chapter}] ${cq.title}</div><p style="margin:6px 0; font-size:14px;">${cq.passage}</p><div style="font-size:14px; font-weight:600; margin-bottom:10px;">${cq.subQuestions.map(sq => `<div>${sq}</div>`).join('')}</div><div style="border:1px dashed #94a3b8; border-radius:9px; padding:10px;"><label class="field-label">খাতায় লেখা উত্তরের ছবি আপলোড করো</label><input type="file" accept="image/*" capture="environment" />${imgObj ? `<img src="${imgObj.dataUrl}" class="preview-img" />` : ''}</div>`;
-        wrap.querySelector('input[type="file"]').addEventListener('change', e => {
-          const file = e.target.files?.[0]; if (!file) return;
-          compressImageFile(file, dataUrl => { state.cqImages[cq.id] = { name: file.name, cqTitle: cq.title, dataUrl }; renderStudentRunnerQuestions(); });
+        const imgList = Array.isArray(state.cqImages[cq.id]) ? state.cqImages[cq.id] : [];
+        wrap.innerHTML = `
+          <div style="font-size:12px; font-weight:700; color:#1d4ed8;">প্রশ্ন ${cIdx + 1}: ${cq.title}</div>
+          <p style="margin:6px 0; font-size:14px;">${cq.passage}</p>
+          ${cq.subQuestions.length ? `<div style="font-size:14px; font-weight:600; margin-bottom:10px;">${cq.subQuestions.map(sq => `<div>${sq}</div>`).join('')}</div>` : ''}
+          <div style="border:1px dashed #94a3b8; border-radius:9px; padding:12px; background:#f8fafc;">
+            <div style="font-size:12px; font-weight:700; margin-bottom:8px;">খাতার ছবি যুক্ত করুন (যত খুশি পাতা যোগ করা যাবে — মোট যুক্ত: ${imgList.length}টি):</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+                📷 ক্যামেরা দিয়ে ছবি তুলুন
+                <input type="file" accept="image/*" capture="environment" class="cam-input hidden" />
+              </label>
+              <label class="btn btn-gray btn-sm" style="cursor:pointer;">
+                🖼️ গ্যালারি থেকে ছবি বাছুন (Multiple)
+                <input type="file" accept="image/*" multiple class="gal-input hidden" />
+              </label>
+            </div>
+            <div class="img-grid"></div>
+          </div>
+        `;
+
+        wrap.querySelector('.cam-input').addEventListener('change', e => addFilesToCqImages(cq.id, cq.title, e.target.files));
+        wrap.querySelector('.gal-input').addEventListener('change', e => addFilesToCqImages(cq.id, cq.title, e.target.files));
+
+        const grid = wrap.querySelector('.img-grid');
+        imgList.forEach((imgObj, iIdx) => {
+          const thumb = document.createElement('div');
+          thumb.className = 'img-thumb-card';
+          thumb.innerHTML = `<img src="${imgObj.dataUrl}" alt="খাতার পাতা ${iIdx + 1}" /><button type="button" class="img-remove-btn" title="মুছুন">×</button>`;
+          thumb.querySelector('.img-remove-btn').addEventListener('click', () => {
+            state.cqImages[cq.id].splice(iIdx, 1);
+            renderStudentRunnerQuestions();
+          });
+          grid.appendChild(thumb);
         });
+
         cBox.appendChild(wrap);
       });
     }
@@ -836,13 +1007,17 @@
       const mcqs = ex.mcqIds.map(id => BANK.mcqs.find(q => q.id === id)).filter(Boolean);
       const cqs = ex.cqIds.map(id => BANK.cqs.find(q => q.id === id)).filter(Boolean);
       let correct = 0; mcqs.forEach(q => { if (state.answers[q.id] === q.answer) correct += 1; });
-      const mcqScore = correct * ex.mcqMark; const mcqTotal = mcqs.length * ex.mcqMark; const cqTotal = cqs.length * ex.cqMark;
-      const imagesArr = Object.values(state.cqImages); const evInfo = getEventWindowStatus(ex);
+      const mcqScore = correct * ex.mcqMark;
+      const mcqTotal = mcqs.length * ex.mcqMark;
+      const cqTotal = cqs.length * ex.cqMark;
+      const grandMax = mcqTotal + cqTotal;
+      const allImages = Object.values(state.cqImages).flat();
+      const evInfo = getEventWindowStatus(ex);
 
       const submission = {
         id: 'sub-' + Date.now(), submittedAt: new Date().toLocaleString('bn-BD'), examId: ex.id, examCode: ex.examCode, examTitle: ex.examTitle,
         studentName: state.studentUser.name, roll: state.studentUser.roll || '-', mcqScore, mcqTotal, cqScore: cqs.length > 0 ? null : 0, cqTotal,
-        evaluated: cqs.length === 0, isLiveSubmission: evInfo.withinEvent, cqImages: imagesArr
+        evaluated: cqs.length === 0, isLiveSubmission: evInfo.withinEvent, cqImages: allImages
       };
 
       db.submissions.unshift(submission);
@@ -850,13 +1025,14 @@
 
       document.getElementById('studentActiveExamRunner').classList.add('hidden');
       document.getElementById('studentExamResultView').classList.remove('hidden');
-      document.getElementById('studentResultHeadline').innerHTML = `<strong>${submission.studentName}</strong> (${ex.examCode}) | MCQ নম্বর: <strong>${mcqScore} / ${mcqTotal}</strong>`;
+      document.getElementById('studentResultHeadline').innerHTML =
+        `<strong>${submission.studentName}</strong> (${ex.examCode}) | MCQ প্রাপ্ত নম্বর: <strong>${mcqScore}/${mcqTotal}</strong> | মোট পূর্ণমান: <strong>${grandMax}</strong> | খাতার ছবি: <strong>${allImages.length}টি</strong>`;
       document.getElementById('cqEvaluationNotice').classList.toggle('hidden', cqs.length === 0);
       document.getElementById('studentMcqReviewBox').innerHTML = mcqs.map((q, i) => `<div class="review-card ${state.answers[q.id] === q.answer ? 'review-ok' : 'review-bad'}"><div style="font-weight:600;">${i + 1}. ${q.question}</div><div style="font-size:13px; margin-top:4px;">সঠিক উত্তর: <strong>${BANGLA_LABELS[q.answer]}) ${q.options[q.answer]}</strong></div></div>`).join('');
 
       if (WEBHOOK_URL) {
         const wMsg = document.getElementById('studentWebhookMsg');
-        wMsg.textContent = 'Google Drive ও ক্লাউডে উত্তর পাঠানো হচ্ছে...';
+        wMsg.textContent = 'Google Drive ও ক্লাউডে উত্তর ও খাতার ছবি পাঠানো হচ্ছে...';
         try {
           await fetch(WEBHOOK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(submission) });
           wMsg.textContent = 'উত্তর ও খাতার ছবি ক্লাউডে সেভ হয়েছে।';
@@ -874,8 +1050,42 @@
     function renderLeaderboard() {
       const box = document.getElementById('leaderboardTableBox');
       if (!db.submissions.length) { box.innerHTML = '<div class="muted">লিডারবোর্ডে এখনো কোনো ফলাফল নেই।</div>'; return; }
-      const ranked = [...db.submissions].map(s => ({ ...s, grandTotal: Number(s.mcqScore || 0) + Number(s.cqScore || 0) })).sort((a, b) => b.grandTotal - a.grandTotal);
-      box.innerHTML = `<table><thead><tr><th>র‍্যাংক</th><th>শিক্ষার্থী</th><th>রোল</th><th>পরীক্ষা</th><th>টাইপ</th><th>MCQ</th><th>CQ</th><th>মোট</th></tr></thead><tbody>${ranked.map((r, i) => `<tr><td><strong>#${i + 1}</strong></td><td><strong>${r.studentName}</strong></td><td>${r.roll}</td><td>${r.examCode}</td><td><span class="badge ${r.isLiveSubmission ? 'badge-green' : 'badge-slate'}">${r.isLiveSubmission ? 'Live Event' : 'Anytime'}</span></td><td>${r.mcqScore}/${r.mcqTotal}</td><td>${r.cqScore ?? 'অপেক্ষমাণ'}</td><td><strong>${r.grandTotal}</strong></td></tr>`).join('')}</tbody></table>`;
+      const ranked = [...db.submissions].map(s => ({
+        ...s,
+        grandTotal: Number(s.mcqScore || 0) + Number(s.cqScore || 0),
+        grandMax: Number(s.mcqTotal || 0) + Number(s.cqTotal || 0)
+      })).sort((a, b) => b.grandTotal - a.grandTotal);
+
+      box.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>র‍্যাংক</th>
+              <th>শিক্ষার্থী</th>
+              <th>রোল</th>
+              <th>পরীক্ষা</th>
+              <th>টাইপ</th>
+              <th>MCQ</th>
+              <th>লিখিত / CQ</th>
+              <th>সর্বমোট</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ranked.map((r, i) => `
+              <tr>
+                <td><strong>#${i + 1}</strong></td>
+                <td><strong>${r.studentName}</strong></td>
+                <td>${r.roll}</td>
+                <td>${r.examCode}</td>
+                <td><span class="badge ${r.isLiveSubmission ? 'badge-green' : 'badge-slate'}">${r.isLiveSubmission ? 'Live Event' : 'Anytime'}</span></td>
+                <td>${r.mcqScore}/${r.mcqTotal}</td>
+                <td>${r.cqScore !== null && r.cqScore !== undefined ? `${r.cqScore}/${r.cqTotal}` : `অপেক্ষমাণ (0/${r.cqTotal})`}</td>
+                <td><span class="score-pill">${r.grandTotal}/${r.grandMax}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
     }
 
     // ইভেন্টসমূহ
@@ -928,7 +1138,6 @@
     document.getElementById('paperSelect').addEventListener('change', e => { state.selectedPaper = e.target.value; state.selectedChapter = 'ALL'; renderTeacherBuilder(); });
     document.getElementById('chapterSelect').addEventListener('change', e => { state.selectedChapter = e.target.value; renderTeacherBuilder(); });
 
-    // অধ্যায়ভিত্তিক সংযোজনী (Additive) Random Generator — আগের বাছাই না মুছে নতুন অধ্যায় থেকে যোগ করবে
     document.getElementById('btnAddRandomFromChapter').addEventListener('click', () => {
       const mNeed = Math.max(0, Number(document.getElementById('randomMcqCount').value) || 0);
       const cNeed = Math.max(0, Number(document.getElementById('randomCqCount').value) || 0);
@@ -947,7 +1156,7 @@
 
     document.getElementById('btnCreateAndSaveExam').addEventListener('click', async () => {
       const mcqIds = [...state.selectedMcqIds]; const cqIds = [...state.selectedCqIds];
-      if (!mcqIds.length && !cqIds.length) { alert('অন্তত ১টি MCQ বা CQ নির্বাচন করুন।'); return; }
+      if (!mcqIds.length && !cqIds.length) { alert('অন্তত ১টি MCQ বা লিখিত/CQ নির্বাচন করুন।'); return; }
       const newPin = document.getElementById('pinSettingInput').value.trim();
       if (newPin) db.teacherPin = newPin;
 
@@ -987,6 +1196,7 @@
       const files = Array.isArray(MANIFEST.files) ? MANIFEST.files : [];
       for (const file of files) await loadScriptFile(file);
       if (typeof HSC_2027_BANGLA_1ST_BANK !== 'undefined') ingestBankObject(HSC_2027_BANGLA_1ST_BANK, 'HSC', 'বাংলা ১ম পত্র');
+      if (typeof bangla2ndPaperQuestionBank !== 'undefined') ingestBangla2ndBank(bangla2ndPaperQuestionBank);
       initFilters();
       await syncFromCloud();
       navigateTo(state.role ? state.activeView : 'home');
